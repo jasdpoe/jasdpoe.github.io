@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MOSFET Operating Regions — Interactive Explorer (NMOS &amp; PMOS)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --accent-dark: #0369a1;
+
+      --cutoff: #64748b;
+      --cutoff-bg: #f1f5f9;
+      --cutoff-border: #cbd5e1;
+
+      --sat: #059669;
+      --sat-bg: #d1fae5;
+      --sat-border: #6ee7b7;
+
+      --tri: #d97706;
+      --tri-bg: #fef3c7;
+      --tri-border: #fcd34d;
+
+      --radius: 14px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 6px 18px rgba(15, 23, 42, 0.05);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      padding: 24px 18px 48px;
+    }
+
+    .app {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px 28px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-bottom: 18px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .kicker {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    h1 {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: clamp(1.55rem, 2.8vw, 2.05rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.18;
+      color: var(--text);
+    }
+    .subtitle {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-top: 5px;
+      max-width: 700px;
+    }
+
+    /* Toggle & Buttons */
+    .toggle-group {
+      display: inline-flex;
+      background: var(--surface-alt);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .toggle-btn {
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 7px 18px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .toggle-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .preset-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-light);
+      margin-right: 4px;
+    }
+    .btn {
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover {
+      border-color: var(--accent);
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+    }
+
+    /* Main Grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1.08fr;
+      gap: 22px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .card { padding: 18px; }
+    }
+
+    /* Schematic & Chart Boxes */
+    .viz-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .viz-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .viz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+    .viz-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .chart-wrap {
+      width: 100%;
+      height: 310px;
+      position: relative;
+    }
+    .chart-wrap canvas {
+      width: 100%;
+      height: 310px;
+      display: block;
+      cursor: crosshair;
+    }
+    .chart-hint {
+      font-size: 0.74rem;
+      color: var(--text-light);
+      text-align: right;
+      margin-top: 6px;
+    }
+
+    /* Controls */
+    .controls-panel {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 520px) {
+      .controls-grid { grid-template-columns: 1fr; }
+    }
+    .control-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+    .control-item.highlight {
+      border-color: #bae6fd;
+      background: #f0f9ff;
+    }
+    .control-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 5px;
+      gap: 6px;
+    }
+    .control-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .control-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+      padding: 1px 7px;
+      border-radius: 5px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 5px;
+    }
+    .range-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.69rem;
+      color: var(--text-light);
+      font-family: 'JetBrains Mono', monospace;
+      margin-top: 2px;
+    }
+
+    /* Badges & KPIs */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .badge-cutoff { background: var(--cutoff-bg); color: var(--cutoff); border: 1px solid var(--cutoff-border); }
+    .dot-cutoff { background: #94a3b8; }
+    .badge-sat { background: var(--sat-bg); color: var(--sat); border: 1px solid var(--sat-border); }
+    .dot-sat { background: #10b981; }
+    .badge-tri { background: var(--tri-bg); color: var(--tri); border: 1px solid var(--tri-border); }
+    .dot-tri { background: #f59e0b; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 600px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .kpi-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+    .kpi-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-light);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .kpi-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+    }
+    .kpi-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .eq-box {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 11px 14px;
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    /* Reference Cheat Sheet */
+    .ref-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+    @media (max-width: 760px) {
+      .ref-grid { grid-template-columns: 1fr; }
+    }
+    .ref-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: #fff;
+      transition: all 0.18s ease;
+    }
+    .ref-card.active-cutoff { border-color: var(--cutoff-border); background: var(--cutoff-bg); box-shadow: 0 0 0 2px rgba(100,116,139,0.14); }
+    .ref-card.active-tri    { border-color: var(--tri-border);    background: #fffbeb;          box-shadow: 0 0 0 2px rgba(245,158,11,0.18); }
+    .ref-card.active-sat    { border-color: var(--sat-border);    background: #ecfdf5;          box-shadow: 0 0 0 2px rgba(16,185,129,0.18); }
+    .ref-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+    .ref-cond {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .ref-eq {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.79rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="card">
+      <div class="header">
+        <div>
+          <div class="kicker">MOSFET DC Operation · Interactive Explorer</div>
+          <h1>MOSFET Operating Regions: Cut-off, Triode &amp; Saturation</h1>
+          <p class="subtitle">
+            Adjust the gate drive and drain-source voltage—or drag directly on the I<sub>D</sub>–V<sub>DS</sub> plot—to watch the inversion channel form, taper, and pinch off in real time.
+          </p>
+        </div>
+        <div class="toggle-group" role="group" aria-label="Transistor Type">
+          <button class="toggle-btn active" id="btn-nmos" onclick="setType('NMOS')">NMOS</button>
+          <button class="toggle-btn" id="btn-pmos" onclick="setType('PMOS')">PMOS</button>
+        </div>
+      </div>
+
+      <div class="preset-row">
+        <span class="preset-label">Try a region:</span>
+        <button class="btn" onclick="applyPreset(0.20, 0.50)">Cut-off (OFF)</button>
+        <button class="btn" onclick="applyPreset(0.75, 0.18)">Triode (Continuous Channel)</button>
+        <button class="btn" onclick="applyPreset(0.70, 0.40)">Pinch-Off Boundary (V_DS = V_OV)</button>
+        <button class="btn" onclick="applyPreset(0.70, 0.80)">Saturation (Pinched-Off)</button>
+        <button class="btn" onclick="resetDefaults()">Reset</button>
+      </div>
+
+      <div class="grid-2">
+        <!-- Left: Cross-Section + Sliders -->
+        <div>
+          <div class="viz-box">
+            <div class="viz-header">
+              <span class="viz-title">Physical Channel Cross-Section &amp; Current Flow</span>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <button class="btn" id="btn-anim" style="padding:3px 9px; font-size:0.74rem;" onclick="toggleAnim()">⏸ Pause</button>
+                <span id="live-badge"></span>
+              </div>
+            </div>
+            <svg id="cross-svg" viewBox="0 0 480 268" aria-label="MOSFET channel cross-section with animated current flow"></svg>
+          </div>
+
+          <div class="controls-panel">
+            <div class="controls-grid">
+              <div class="control-item highlight">
+                <div class="control-top">
+                  <span class="control-label" id="lbl-vgs">V<sub>GS</sub> (Gate Drive)</span>
+                  <span class="control-val" id="val-vgs">0.60 V</span>
+                </div>
+                <input type="range" id="in-vgs" min="0" max="1.2" step="0.01" value="0.60" />
+                <div class="range-meta"><span>0.0 V</span><span>1.2 V</span></div>
+              </div>
+
+              <div class="control-item highlight">
+                <div class="control-top">
+                  <span class="control-label" id="lbl-vds">V<sub>DS</sub> (Drain-Source)</span>
+                  <span class="control-val" id="val-vds">0.50 V</span>
+                </div>
+                <input type="range" id="in-vds" min="0" max="1.2" step="0.01" value="0.50" />
+                <div class="range-meta"><span>0.0 V</span><span>1.2 V</span></div>
+              </div>
+
+              <div class="control-item">
+                <div class="control-top">
+                  <span class="control-label" id="lbl-vt">V<sub>tn</sub> (Threshold)</span>
+                  <span class="control-val" id="val-vt">0.30 V</span>
+                </div>
+                <input type="range" id="in-vt" min="0.10" max="0.60" step="0.01" value="0.30" />
+                <div class="range-meta"><span>0.10 V</span><span>0.60 V</span></div>
+              </div>
+
+              <div class="control-item">
+                <div class="control-top">
+                  <span class="control-label">Aspect Ratio W/L</span>
+                  <span class="control-val" id="val-wl">8</span>
+                </div>
+                <input type="range" id="in-wl" min="1" max="32" step="1" value="8" />
+                <div class="range-meta"><span>1</span><span>32</span></div>
+              </div>
+
+              <div class="control-item" style="grid-column: 1 / -1;">
+                <div class="control-top">
+                  <span class="control-label">Channel-Length Modulation λ (0 = Ideal Square Law)</span>
+                  <span class="control-val" id="val-lam">0.00 V⁻¹</span>
+                </div>
+                <input type="range" id="in-lam" min="0" max="0.40" step="0.01" value="0.00" />
+                <div class="range-meta"><span>0.00 V⁻¹ (flat saturation)</span><span>0.40 V⁻¹ (finite r_o)</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: I_D vs V_DS Plot + KPIs + Equation -->
+        <div>
+          <div class="viz-box">
+            <div class="viz-header">
+              <span class="viz-title" id="chart-title">Output Characteristics: I<sub>D</sub> vs V<sub>DS</sub></span>
+              <span style="font-size:0.75rem; color:var(--text-light); font-family:'JetBrains Mono',monospace;" id="proc-lbl">μnCox = 700 μA/V²</span>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="iv-canvas"></canvas>
+            </div>
+            <div class="chart-hint" id="chart-hint">Click or drag on the plot to sweep V<sub>DS</sub></div>
+          </div>
+
+          <div class="kpi-grid" id="kpis"></div>
+          <div class="eq-box" id="eq-box"></div>
+        </div>
+      </div>
+
+      <!-- Dynamic Highlighted Reference Cards -->
+      <div class="ref-grid" id="ref-grid"></div>
+    </section>
+  </div>
+
+<script>
+const COLORS = {
+  cutoff: { fg: '#475569', bg: '#f1f5f9', border: '#94a3b8', label: 'Cut-off' },
+  tri:    { fg: '#d97706', bg: '#fef3c7', border: '#f59e0b', label: 'Triode' },
+  sat:    { fg: '#059669', bg: '#d1fae5', border: '#10b981', label: 'Saturation' }
+};
+
+let mosType = 'NMOS';
+let plotBounds = null;
+const CHART_CSS_HEIGHT = 310; // Fixed logical CSS height — prevents HiDPI vertical growth bug!
+let animRunning = true;
+let animPhase = 0;
+let lastAnimTime = performance.now();
+let flowState = { isN: true, id: 0, region: 'cutoff', dSrc: 0, dDrn: 0, pinchX: 325, vov: 0 };
+
+function toggleAnim() {
+  animRunning = !animRunning;
+  const btn = document.getElementById('btn-anim');
+  btn.textContent = animRunning ? '⏸ Pause' : '▶ Play';
+  if (animRunning) lastAnimTime = performance.now();
+}
+
+function mosCurrent(vgs, vds, k, vt, lam) {
+  const vov = vgs - vt;
+  if (vov <= 0 || vds <= 0) return { id: 0, region: 'cutoff', vov };
+  if (vds < vov) {
+    return { id: k * (vov * vds - 0.5 * vds * vds) * (1 + lam * vds), region: 'tri', vov };
+  }
+  return { id: 0.5 * k * vov * vov * (1 + lam * vds), region: 'sat', vov };
+}
+
+function fmtI(i) {
+  const a = Math.abs(i);
+  if (a === 0) return '0.0 μA';
+  if (a < 1e-6) return `${(i * 1e9).toFixed(1)} nA`;
+  if (a < 1e-3) return `${(i * 1e6).toFixed(1)} μA`;
+  return `${(i * 1e3).toFixed(3)} mA`;
+}
+
+function setType(type) {
+  mosType = type;
+  document.getElementById('btn-nmos').classList.toggle('active', type === 'NMOS');
+  document.getElementById('btn-pmos').classList.toggle('active', type === 'PMOS');
+  const isN = type === 'NMOS';
+  document.getElementById('lbl-vgs').innerHTML = isN ? 'V<sub>GS</sub> (Gate Drive)' : 'V<sub>SG</sub> (Gate Drive)';
+  document.getElementById('lbl-vds').innerHTML = isN ? 'V<sub>DS</sub> (Drain-Source)' : 'V<sub>SD</sub> (Source-Drain)';
+  document.getElementById('lbl-vt').innerHTML  = isN ? 'V<sub>tn</sub> (Threshold)' : '|V<sub>tp</sub>| (Threshold)';
+  document.getElementById('chart-title').innerHTML = isN
+    ? 'Output Characteristics: I<sub>D</sub> vs V<sub>DS</sub>'
+    : 'Output Characteristics: I<sub>D</sub> vs V<sub>SD</sub>';
+  document.getElementById('chart-hint').innerHTML = isN
+    ? 'Click or drag on the plot to sweep V<sub>DS</sub>'
+    : 'Click or drag on the plot to sweep V<sub>SD</sub>';
+  document.getElementById('proc-lbl').textContent = isN ? 'μnCox = 700 μA/V²' : 'μpCox = 350 μA/V²';
+  update();
+}
+
+function applyPreset(vgs, vds) {
+  document.getElementById('in-vgs').value = vgs.toFixed(2);
+  document.getElementById('in-vds').value = vds.toFixed(2);
+  update();
+}
+
+function resetDefaults() {
+  document.getElementById('in-vgs').value = 0.60;
+  document.getElementById('in-vds').value = 0.50;
+  document.getElementById('in-vt').value  = 0.30;
+  document.getElementById('in-wl').value  = 8;
+  document.getElementById('in-lam').value = 0.00;
+  update();
+}
+
+function update() {
+  const vgs = parseFloat(document.getElementById('in-vgs').value);
+  const vds = parseFloat(document.getElementById('in-vds').value);
+  const vt  = parseFloat(document.getElementById('in-vt').value);
+  const wl  = parseFloat(document.getElementById('in-wl').value);
+  const lam = parseFloat(document.getElementById('in-lam').value);
+  const isN = mosType === 'NMOS';
+  const uCox = isN ? 700e-6 : 350e-6;
+  const k = uCox * wl;
+
+  document.getElementById('val-vgs').textContent = `${vgs.toFixed(2)} V`;
+  document.getElementById('val-vds').textContent = `${vds.toFixed(2)} V`;
+  document.getElementById('val-vt').textContent  = `${vt.toFixed(2)} V`;
+  document.getElementById('val-wl').textContent  = `${wl}`;
+  document.getElementById('val-lam').textContent = `${lam.toFixed(2)} V⁻¹`;
+
+  const res = mosCurrent(vgs, vds, k, vt, lam);
+  const vgd = vgs - vds; // V_GD (NMOS) or V_DG (PMOS)
+  const c = COLORS[res.region];
+
+  document.getElementById('live-badge').innerHTML =
+    `<span class="badge badge-${res.region}"><span class="dot dot-${res.region}"></span>${c.label}</span>`;
+
+  drawCrossSection(isN, vgs, vds, vt, res.region, res.id);
+  drawIVChart(isN, vgs, vds, vt, k, lam, res);
+
+  // Compute small-signal output conductance / resistance
+  let roLabel = '∞ (Open)';
+  let roSub = 'I_D = 0';
+  if (res.region === 'tri') {
+    const gds = k * Math.max(0, res.vov - vds);
+    const rds = gds > 1e-9 ? 1 / gds : Infinity;
+    roLabel = isFinite(rds) ? (rds >= 1000 ? `${(rds / 1000).toFixed(2)} kΩ` : `${rds.toFixed(0)} Ω`) : '∞';
+    roSub = 'r_DS (triode)';
+  } else if (res.region === 'sat') {
+    if (lam > 0 && res.id > 0) {
+      const ro = (1 + lam * vds) / (lam * res.id);
+      roLabel = ro >= 1e6 ? `${(ro / 1e6).toFixed(2)} MΩ` : `${(ro / 1e3).toFixed(1)} kΩ`;
+      roSub = 'r_o ≈ 1/(λI_D)';
+    } else {
+      roLabel = '∞ (Ideal)';
+      roSub = 'λ = 0';
+    }
+  }
+
+  const lGS = isN ? 'V<sub>GS</sub>' : 'V<sub>SG</sub>';
+  const lGD = isN ? 'V<sub>GD</sub>' : 'V<sub>DG</sub>';
+  const lVt = isN ? 'V<sub>tn</sub>' : '|V<sub>tp</sub>|';
+
+  document.getElementById('kpis').innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-label">Overdrive V<sub>OV</sub></div>
+      <div class="kpi-value">${(res.vov * 1000).toFixed(0)} mV</div>
+      <div class="kpi-sub">${lGS} − ${lVt}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">${lGD}</div>
+      <div class="kpi-value">${(vgd * 1000).toFixed(0)} mV</div>
+      <div class="kpi-sub">${res.vov <= 0 ? 'Channel OFF' : (vgd > vt ? `&gt; ${lVt} (Triode)` : `≤ ${lVt} (Pinch-off)`)}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Drain Current I<sub>D</sub></div>
+      <div class="kpi-value">${fmtI(res.id)}</div>
+      <div class="kpi-sub">k'·W/L = ${(k * 1e3).toFixed(2)} mA/V²</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Output Resistance</div>
+      <div class="kpi-value">${roLabel}</div>
+      <div class="kpi-sub">${roSub}</div>
+    </div>
+  `;
+
+  const sGS = isN ? 'V_GS' : 'V_SG';
+  const sDS = isN ? 'V_DS' : 'V_SD';
+  const sVt = isN ? 'V_tn' : '|V_tp|';
+  const lamTerm = lam > 0 ? ` · (1 + ${lam.toFixed(2)}·${vds.toFixed(2)})` : '';
+  const eqEl = document.getElementById('eq-box');
+  eqEl.style.borderLeftColor = c.border;
+
+  if (res.region === 'cutoff') {
+    eqEl.innerHTML = `<strong>${mosType} Cut-off:</strong> ${sGS} (${vgs.toFixed(2)} V) ≤ ${sVt} (${vt.toFixed(2)} V)<br/>No inversion channel is induced ⇒ <strong>I_D = 0</strong>`;
+  } else if (res.region === 'tri') {
+    eqEl.innerHTML = `<strong>${mosType} Triode:</strong> ${sDS} (${vds.toFixed(2)} V) &lt; V_OV (${res.vov.toFixed(2)} V)<br/>I_D = ${(k*1e3).toFixed(2)} mA/V² · [ ${res.vov.toFixed(2)}·${vds.toFixed(2)} − ½(${vds.toFixed(2)})² ]${lamTerm} = <strong>${fmtI(res.id)}</strong>`;
+  } else {
+    eqEl.innerHTML = `<strong>${mosType} Saturation:</strong> ${sDS} (${vds.toFixed(2)} V) ≥ V_OV (${res.vov.toFixed(2)} V)<br/>I_D = ½ · ${(k*1e3).toFixed(2)} mA/V² · (${res.vov.toFixed(2)})²${lamTerm} = <strong>${fmtI(res.id)}</strong>`;
+  }
+
+  // Highlight active reference card
+  document.getElementById('ref-grid').innerHTML = `
+    <div class="ref-card ${res.region === 'cutoff' ? 'active-cutoff' : ''}">
+      <div class="ref-title"><span>Cut-off Region</span><span class="badge badge-cutoff">OFF</span></div>
+      <div class="ref-cond">${sGS} ≤ ${sVt}</div>
+      <div class="ref-eq">I_D = 0 (no channel)</div>
+    </div>
+    <div class="ref-card ${res.region === 'tri' ? 'active-tri' : ''}">
+      <div class="ref-title"><span>Triode Region</span><span class="badge badge-tri">Continuous</span></div>
+      <div class="ref-cond">${sGS} &gt; ${sVt} and ${sDS} &lt; V_OV</div>
+      <div class="ref-eq">I_D = k'·(W/L)·(V_OV − ½${sDS})·${sDS}</div>
+    </div>
+    <div class="ref-card ${res.region === 'sat' ? 'active-sat' : ''}">
+      <div class="ref-title"><span>Saturation Region</span><span class="badge badge-sat">Pinched-Off</span></div>
+      <div class="ref-cond">${sGS} &gt; ${sVt} and ${sDS} ≥ V_OV</div>
+      <div class="ref-eq">I_D = ½·k'·(W/L)·V_OV²${lam > 0 ? '·(1+λ' + sDS + ')' : ''}</div>
+    </div>
+  `;
+}
+
+function drawCrossSection(isN, vgs, vds, vt, region, id) {
+  const svg = document.getElementById('cross-svg');
+  const vov = Math.max(0, vgs - vt);
+  const c = COLORS[region];
+  const hasFlow = region !== 'cutoff' && id > 1e-12;
+
+  const maxD = 28;
+  const dSrc = Math.min(maxD, (vov / 0.9) * maxD);
+  const dDrn = region === 'sat' ? 0 : Math.min(maxD, (Math.max(0, vov - vds) / 0.9) * maxD);
+  const pinchFrac = region === 'sat' ? Math.max(0.28, Math.min(1, vov / Math.max(vds, 0.001))) : 1;
+  const pinchX = 155 + pinchFrac * 170;
+
+  // Store state for live requestAnimationFrame particle & current animation
+  flowState = { isN, id, region, dSrc, dDrn, pinchX, vov };
+
+  const chFill   = isN ? '#38bdf8' : '#f472b6';
+  const chStroke = isN ? '#0284c7' : '#db2777';
+
+  let channelSVG = '';
+  if (region === 'cutoff' || dSrc <= 0.8) {
+    channelSVG = `<text x="240" y="171" text-anchor="middle" font-size="11.5" font-weight="600" fill="#64748b">No inversion channel (${isN ? 'V_GS ≤ V_tn' : 'V_SG ≤ |V_tp|'}) — I_D = 0</text>`;
+  } else if (region === 'tri') {
+    channelSVG = `
+      <polygon points="155,116 325,116 325,${116 + dDrn} 155,${116 + dSrc}" fill="${chFill}" fill-opacity="0.58" stroke="${chStroke}" stroke-width="1.6"/>
+      <text x="240" y="171" text-anchor="middle" font-size="11" font-weight="700" fill="${chStroke}">Continuous ${isN ? 'n' : 'p'}-channel (voltage-controlled resistor)</text>
+    `;
+  } else {
+    channelSVG = `
+      <polygon points="155,116 ${pinchX},116 155,${116 + dSrc}" fill="${chFill}" fill-opacity="0.58" stroke="${chStroke}" stroke-width="1.6"/>
+      ${pinchX < 322 ? `<line x1="${pinchX}" y1="116" x2="325" y2="116" stroke="#ef4444" stroke-width="2" stroke-dasharray="4 3"/>` : ''}
+      <circle cx="${pinchX}" cy="116" r="4.2" fill="#dc2626"/>
+      <text x="240" y="171" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">Pinch-off point (carriers accelerate across gap to drain)</text>
+    `;
+  }
+
+  // Conventional Current I_D arrows on S & D terminals
+  // NMOS: I_D enters Drain (down at D) and exits Source (up at S)
+  // PMOS: I_D enters Source (down at S) and exits Drain (up at D)
+  let idArrowsSVG = '';
+  if (hasFlow) {
+    const idColor = '#dc2626';
+    const srcUp = isN; // NMOS exits S (up), PMOS enters S (down)
+    const drnDown = isN; // NMOS enters D (down), PMOS exits D (up)
+    const sArrow = srcUp
+      ? `<line x1="94" y1="100" x2="94" y2="66" stroke="${idColor}" stroke-width="2.4" stroke-linecap="round"/>
+         <polygon points="94,59 89,69 99,69" fill="${idColor}"/>`
+      : `<line x1="94" y1="62" x2="94" y2="96" stroke="${idColor}" stroke-width="2.4" stroke-linecap="round"/>
+         <polygon points="94,103 89,93 99,93" fill="${idColor}"/>`;
+    const dArrow = drnDown
+      ? `<line x1="386" y1="62" x2="386" y2="96" stroke="${idColor}" stroke-width="2.4" stroke-linecap="round"/>
+         <polygon points="386,103 381,93 391,93" fill="${idColor}"/>`
+      : `<line x1="386" y1="100" x2="386" y2="66" stroke="${idColor}" stroke-width="2.4" stroke-linecap="round"/>
+         <polygon points="386,59 381,69 391,69" fill="${idColor}"/>`;
+
+    // Horizontal conventional current direction indicator inside body below channel
+    const chDirArrow = isN
+      ? `<line x1="296" y1="200" x2="188" y2="200" stroke="${idColor}" stroke-width="2.2" stroke-linecap="round"/>
+         <polygon points="181,200 191,195 191,205" fill="${idColor}"/>`
+      : `<line x1="184" y1="200" x2="292" y2="200" stroke="${idColor}" stroke-width="2.2" stroke-linecap="round"/>
+         <polygon points="299,200 289,195 289,205" fill="${idColor}"/>`;
+
+    idArrowsSVG = `
+      ${sArrow}
+      <text x="64" y="85" text-anchor="middle" font-size="11" font-weight="800" fill="${idColor}">I_D</text>
+      ${dArrow}
+      <text x="416" y="85" text-anchor="middle" font-size="11" font-weight="800" fill="${idColor}">I_D</text>
+      <text x="240" y="189" text-anchor="middle" font-size="10.2" font-weight="700" fill="${idColor}">
+        Conventional I_D (${isN ? 'D → S' : 'S → D'}): ${fmtI(id)}
+      </text>
+      ${chDirArrow}
+    `;
+  } else {
+    idArrowsSVG = `
+      <text x="240" y="196" text-anchor="middle" font-size="10.5" font-weight="700" fill="#94a3b8">
+        Conventional I_D = 0 (no current flow)
+      </text>
+    `;
+  }
+
+  // Bottom mini legend explaining conventional current vs carrier motion
+  const carrierLegend = isN
+    ? `<circle cx="92" cy="252" r="4.2" fill="#0369a1"/><text x="102" y="256" font-size="10.5" font-weight="600" fill="#334155">e⁻ electrons (S → D)</text>`
+    : `<circle cx="92" cy="252" r="4.2" fill="#be185d"/><text x="102" y="256" font-size="10.5" font-weight="600" fill="#334155">h⁺ holes (S → D)</text>`;
+
+  svg.innerHTML = `
+    <!-- Body -->
+    <rect x="28" y="116" width="424" height="118" rx="9" fill="${isN ? '#e0f2fe' : '#fce7f3'}" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="240" y="223" text-anchor="middle" font-size="11" font-weight="600" fill="#475569">${isN ? 'p-type body (substrate)' : 'n-well body'}</text>
+
+    <!-- Source & Drain diffusions -->
+    <rect x="75" y="116" width="80" height="36" rx="10" fill="${isN ? '#93c5fd' : '#f9a8d4'}" stroke="#475569" stroke-width="1.5"/>
+    <text x="115" y="139" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">${isN ? 'n⁺' : 'p⁺'}</text>
+    <rect x="325" y="116" width="80" height="36" rx="10" fill="${isN ? '#93c5fd' : '#f9a8d4'}" stroke="#475569" stroke-width="1.5"/>
+    <text x="365" y="139" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">${isN ? 'n⁺' : 'p⁺'}</text>
+
+    ${channelSVG}
+
+    <!-- SiO2 & Gate -->
+    <rect x="150" y="99" width="180" height="17" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.2"/>
+    <text x="240" y="111" text-anchor="middle" font-size="10" font-weight="700" fill="#854d0e">SiO₂ Gate Oxide</text>
+    <rect x="155" y="79" width="170" height="20" rx="3" fill="#334155"/>
+    <text x="240" y="93" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">Gate</text>
+
+    <!-- Terminal Leads -->
+    <line x1="115" y1="116" x2="115" y2="38" stroke="#0f172a" stroke-width="2.2"/>
+    <circle cx="115" cy="38" r="4.5" fill="#fff" stroke="#0f172a" stroke-width="2"/>
+    <text x="115" y="24" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">S</text>
+
+    <line x1="240" y1="79" x2="240" y2="38" stroke="#0f172a" stroke-width="2.2"/>
+    <circle cx="240" cy="38" r="4.5" fill="#fff" stroke="#0f172a" stroke-width="2"/>
+    <text x="240" y="24" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">G</text>
+
+    <line x1="365" y1="116" x2="365" y2="38" stroke="#0f172a" stroke-width="2.2"/>
+    <circle cx="365" cy="38" r="4.5" fill="#fff" stroke="#0f172a" stroke-width="2"/>
+    <text x="365" y="24" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">D</text>
+
+    <!-- Polarity Voltage Annotations -->
+    <text x="177" y="55" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0284c7">
+      ${isN ? `−  V_GS=${vgs.toFixed(2)}V  +` : `+  V_SG=${vgs.toFixed(2)}V  −`}
+    </text>
+    <text x="303" y="55" text-anchor="middle" font-size="11.2" font-weight="700" fill="${c.fg}">
+      ${isN ? `+  V_GD=${(vgs - vds).toFixed(2)}V  −` : `−  V_DG=${(vgs - vds).toFixed(2)}V  +`}
+    </text>
+
+    <!-- Conventional I_D direction arrows -->
+    ${idArrowsSVG}
+
+    <!-- Dynamic animated flow layer (updated by requestAnimationFrame) -->
+    <g id="flow-layer"></g>
+
+    <!-- Bottom flow legend -->
+    ${carrierLegend}
+    <line x1="252" y1="252" x2="274" y2="252" stroke="#dc2626" stroke-width="2.2"/>
+    <polygon points="${isN ? '248,252 256,248 256,256' : '278,252 270,248 270,256'}" fill="#dc2626"/>
+    <text x="284" y="256" font-size="10.5" font-weight="600" fill="#334155">Conventional I_D (${isN ? 'D → S' : 'S → D'})</text>
+  `;
+  renderFlowLayer();
+}
+
+function renderFlowLayer() {
+  const layer = document.getElementById('flow-layer');
+  if (!layer) return;
+  const { isN, id, region, dSrc, dDrn, pinchX } = flowState;
+  if (region === 'cutoff' || id <= 1e-12) {
+    layer.innerHTML = '';
+    return;
+  }
+
+  const carrierColor = isN ? '#0369a1' : '#be185d';
+  const carrierStroke = '#ffffff';
+  const idPulseColor = '#ef4444';
+
+  // Build carrier particles moving Source (x=115) -> Channel (155..325) -> Drain (x=365)
+  // Multiple lanes inside the channel so thicker channels look richer!
+  const lanes = dSrc > 14 ? [0.28, 0.68] : [0.46];
+  const nPerLane = 7;
+  let html = '';
+
+  lanes.forEach((laneFrac, laneIdx) => {
+    for (let i = 0; i < nPerLane; i++) {
+      // Normalized progress u in [0, 1)
+      let u = (animPhase + i / nPerLane + laneIdx * 0.07) % 1;
+      // Map u -> x in [122, 358]
+      // In saturation, carriers accelerate slightly after pinchX
+      const xStart = 122, xEnd = 358;
+      let x = xStart + u * (xEnd - xStart);
+
+      // Compute local channel y-coordinate so particles stay strictly inside the channel
+      let y;
+      if (x < 155) {
+        // Inside Source diffusion rising smoothly into channel mouth
+        const t = (x - xStart) / (155 - xStart);
+        const targetY = 119 + Math.max(3, dSrc - 4) * laneFrac;
+        y = 134 * (1 - t) + targetY * t;
+      } else if (x <= 325) {
+        if (region === 'sat' && x >= pinchX) {
+          // Swept rapidly along the surface pinch-off gap into drain
+          y = 119;
+        } else {
+          const span = region === 'sat' ? Math.max(8, pinchX - 155) : 170;
+          const frac = Math.min(1, (x - 155) / span);
+          const localD = region === 'sat'
+            ? dSrc * (1 - frac)
+            : dSrc + (dDrn - dSrc) * frac;
+          y = 118.5 + Math.max(1.5, localD - 3.5) * laneFrac;
+        }
+      } else {
+        // Entering Drain diffusion
+        const t = (x - 325) / (xEnd - 325);
+        const startY = region === 'sat' ? 119 : 118.5 + Math.max(1.5, dDrn - 3.5) * laneFrac;
+        y = startY * (1 - t) + 134 * t;
+      }
+
+      // Fade cleanly near entry/exit inside diffusions
+      const edgeOpacity = Math.min(1, Math.min(u * 8, (1 - u) * 8));
+      const r = region === 'sat' && x > pinchX && x < 325 ? 2.8 : 3.4;
+      html += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${carrierColor}" stroke="${carrierStroke}" stroke-width="0.9" opacity="${edgeOpacity.toFixed(2)}"/>`;
+      // Tiny minus or plus sign on front-lane particles when inside channel
+      if (laneIdx === 0 && x > 145 && x < 335 && r >= 3.2) {
+        html += `<text x="${x.toFixed(1)}" y="${(y + 2.3).toFixed(1)}" text-anchor="middle" font-size="6.8" font-weight="900" fill="#fff" opacity="${edgeOpacity.toFixed(2)}">${isN ? '−' : '+'}</text>`;
+      }
+    }
+  });
+
+  // Animated conventional current I_D pulses along the Source & Drain vertical leads
+  const nLead = 3;
+  for (let j = 0; j < nLead; j++) {
+    const p = (animPhase * 1.4 + j / nLead) % 1;
+    // Source lead (x=115, y from 44 to 112): NMOS moves UP (exits S), PMOS moves DOWN (enters S)
+    const yS = isN ? (112 - p * 68) : (44 + p * 68);
+    // Drain lead (x=365, y from 44 to 112): NMOS moves DOWN (enters D), PMOS moves UP (exits D)
+    const yD = isN ? (44 + p * 68) : (112 - p * 68);
+    const op = Math.min(1, Math.min(p * 6, (1 - p) * 6));
+    html += `<circle cx="115" cy="${yS.toFixed(1)}" r="3.2" fill="${idPulseColor}" stroke="#fff" stroke-width="1" opacity="${op.toFixed(2)}"/>`;
+    html += `<circle cx="365" cy="${yD.toFixed(1)}" r="3.2" fill="${idPulseColor}" stroke="#fff" stroke-width="1" opacity="${op.toFixed(2)}"/>`;
+  }
+
+  layer.innerHTML = html;
+}
+
+function animTick(now) {
+  const dt = Math.min(0.05, (now - lastAnimTime) / 1000);
+  lastAnimTime = now;
+  if (animRunning && flowState.region !== 'cutoff' && flowState.id > 1e-12) {
+    // Visual speed scales smoothly with current magnitude (sublinear so tiny currents still visibly flow and huge currents stay readable)
+    const iMicro = flowState.id * 1e6;
+    const cyclesPerSec = 0.14 + 0.22 * Math.log10(1 + iMicro / 15);
+    animPhase = (animPhase + dt * cyclesPerSec) % 1;
+    renderFlowLayer();
+  }
+  requestAnimationFrame(animTick);
+}
+
+function drawIVChart(isN, vgs, vds, vt, k, lam, res) {
+  const canvas = document.getElementById('iv-canvas');
+  const dpr = window.devicePixelRatio || 1;
+  const wrap = canvas.parentElement;
+  const w = Math.max(280, Math.round(wrap.clientWidth));
+  const h = CHART_CSS_HEIGHT;
+
+  // Strictly lock CSS size & backing store size — zero cumulative growth on any DPR!
+  canvas.style.width = w + 'px';
+  canvas.style.height = h + 'px';
+  const targetW = Math.round(w * dpr);
+  const targetH = Math.round(h * dpr);
+  if (canvas.width !== targetW || canvas.height !== targetH) {
+    canvas.width = targetW;
+    canvas.height = targetH;
+  }
+
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const pad = { l: 60, r: 22, t: 26, b: 42 };
+  const pw = w - pad.l - pad.r;
+  const ph = h - pad.t - pad.b;
+  const xMax = 1.2;
+  const maxVov = Math.max(0.5, 1.2 - vt);
+  const yMax = Math.max(0.5 * k * maxVov * maxVov * (1 + lam * xMax) * 1.12, 1e-4);
+
+  plotBounds = { pad, pw, ph, xMax, yMax };
+
+  const xPx = x => pad.l + (x / xMax) * pw;
+  const yPx = y => pad.t + ph - (y / yMax) * ph;
+
+  // Subtle shaded Triode zone (left of parabola) vs Saturation zone (right of parabola)
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(pad.l, pad.t, pw, ph);
+  ctx.clip();
+
+  // Fill saturation region lightly
+  ctx.fillStyle = 'rgba(16, 185, 129, 0.05)';
+  ctx.fillRect(pad.l, pad.t, pw, ph);
+
+  // Fill triode region (above/left of boundary parabola I_D = 0.5*k*x^2*(1+lam*x))
+  ctx.beginPath();
+  ctx.moveTo(xPx(0), pad.t);
+  for (let i = 0; i <= 120; i++) {
+    const vx = (i / 120) * xMax;
+    const vy = 0.5 * k * vx * vx * (1 + lam * vx);
+    if (vy >= yMax) {
+      ctx.lineTo(xPx(vx), pad.t);
+      break;
+    }
+    if (i === 0) ctx.lineTo(xPx(vx), yPx(vy));
+    else ctx.lineTo(xPx(vx), yPx(vy));
+  }
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(245, 158, 11, 0.08)';
+  ctx.fill();
+  ctx.restore();
+
+  // Grid lines & ticks
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 6; i++) {
+    const x = (i / 6) * xMax;
+    ctx.beginPath(); ctx.moveTo(xPx(x), pad.t); ctx.lineTo(xPx(x), pad.t + ph); ctx.stroke();
+    ctx.fillStyle = '#64748b'; ctx.font = '11px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+    ctx.fillText(x.toFixed(1) + 'V', xPx(x), pad.t + ph + 16);
+  }
+  for (let j = 0; j <= 4; j++) {
+    const y = (j / 4) * yMax;
+    ctx.beginPath(); ctx.moveTo(pad.l, yPx(y)); ctx.lineTo(pad.l + pw, yPx(y)); ctx.stroke();
+    ctx.fillStyle = '#64748b'; ctx.font = '11px JetBrains Mono, monospace'; ctx.textAlign = 'right';
+    ctx.fillText((y * 1e3).toFixed(2) + 'mA', pad.l - 7, yPx(y) + 4);
+  }
+
+  // Boundary parabola dashed line
+  ctx.save();
+  ctx.beginPath(); ctx.rect(pad.l, pad.t, pw, ph); ctx.clip();
+  ctx.setLineDash([5, 5]);
+  ctx.strokeStyle = '#64748b';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  for (let i = 0; i <= 140; i++) {
+    const vx = (i / 140) * xMax;
+    const vy = 0.5 * k * vx * vx * (1 + lam * vx);
+    if (i === 0) ctx.moveTo(xPx(vx), yPx(vy));
+    else ctx.lineTo(xPx(vx), yPx(vy));
+    if (vy > yMax) break;
+  }
+  ctx.stroke();
+  ctx.restore();
+
+  // Family of background V_GS curves
+  const steps = [vt + 0.2, vt + 0.4, vt + 0.6, vt + 0.8].filter(v => v <= 1.25);
+  steps.forEach(vg => {
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    for (let i = 0; i <= 120; i++) {
+      const vx = (i / 120) * xMax;
+      const vy = mosCurrent(vg, vx, k, vt, lam).id;
+      if (i === 0) ctx.moveTo(xPx(vx), yPx(vy));
+      else ctx.lineTo(xPx(vx), yPx(vy));
+    }
+    ctx.stroke();
+  });
+
+  // Active curve colored by Triode vs Saturation
+  const vov = Math.max(0, vgs - vt);
+  if (vov > 0) {
+    // Triode portion
+    const xEndTri = Math.min(xMax, vov);
+    ctx.strokeStyle = COLORS.tri.border;
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    for (let i = 0; i <= 70; i++) {
+      const vx = (i / 70) * xEndTri;
+      const vy = mosCurrent(vgs, vx, k, vt, lam).id;
+      if (i === 0) ctx.moveTo(xPx(vx), yPx(vy));
+      else ctx.lineTo(xPx(vx), yPx(vy));
+    }
+    ctx.stroke();
+
+    // Saturation portion
+    if (vov < xMax) {
+      ctx.strokeStyle = COLORS.sat.border;
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      for (let i = 0; i <= 70; i++) {
+        const vx = vov + (i / 70) * (xMax - vov);
+        const vy = mosCurrent(vgs, vx, k, vt, lam).id;
+        if (i === 0) ctx.moveTo(xPx(vx), yPx(vy));
+        else ctx.lineTo(xPx(vx), yPx(vy));
+      }
+      ctx.stroke();
+
+      // Pinch-off knee dot
+      const kneeY = mosCurrent(vgs, vov, k, vt, lam).id;
+      ctx.fillStyle = '#fff';
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(xPx(vov), yPx(kneeY), 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+  } else {
+    ctx.strokeStyle = COLORS.cutoff.border;
+    ctx.lineWidth = 3.2;
+    ctx.beginPath(); ctx.moveTo(xPx(0), yPx(0)); ctx.lineTo(xPx(xMax), yPx(0)); ctx.stroke();
+  }
+
+  // Operating point crosshair & dot
+  const ox = xPx(vds), oy = yPx(Math.min(yMax, res.id));
+  ctx.save();
+  ctx.setLineDash([3, 3]);
+  ctx.strokeStyle = 'rgba(15, 23, 42, 0.3)';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(ox, pad.t + ph); ctx.lineTo(ox, oy); ctx.lineTo(pad.l, oy); ctx.stroke();
+  ctx.restore();
+
+  ctx.fillStyle = COLORS[res.region].fg;
+  ctx.beginPath(); ctx.arc(ox, oy, 6.8, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.2; ctx.stroke();
+
+  // Floating coordinate pill
+  const lbl = `(${vds.toFixed(2)}V, ${fmtI(res.id)})`;
+  ctx.font = '600 11px JetBrains Mono, monospace';
+  const tw = ctx.measureText(lbl).width + 12;
+  const bx = Math.min(pad.l + pw - tw - 4, Math.max(pad.l + 4, ox + (vds > 0.78 ? -tw - 10 : 10)));
+  const by = Math.max(pad.t + 22, Math.min(pad.t + ph - 26, oy - 24));
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+  ctx.beginPath(); ctx.roundRect(bx, by, tw, 21, 5); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'left';
+  ctx.fillText(lbl, bx + 6, by + 14.5);
+
+  // Corner labels & X axis
+  ctx.fillStyle = COLORS.tri.fg; ctx.font = '700 11px Inter, sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('TRIODE', pad.l + 8, pad.t + 15);
+  ctx.fillStyle = COLORS.sat.fg; ctx.textAlign = 'right';
+  ctx.fillText(isN ? 'SATURATION (V_DS ≥ V_OV)' : 'SATURATION (V_SD ≥ V_OV)', pad.l + pw - 8, pad.t + 15);
+
+  ctx.fillStyle = '#0f172a'; ctx.font = '600 12px Inter, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(isN ? 'Drain-Source Voltage V_DS (V)' : 'Source-Drain Voltage V_SD (V)', pad.l + pw / 2, h - 8);
+}
+
+// Wire sliders
+['in-vgs', 'in-vds', 'in-vt', 'in-wl', 'in-lam'].forEach(id => {
+  document.getElementById(id).addEventListener('input', update);
+});
+
+// Click/drag directly on plot to sweep V_DS / V_SD
+(function attachScrub() {
+  const canvas = document.getElementById('iv-canvas');
+  let dragging = false;
+  const move = e => {
+    if (!plotBounds) return;
+    const rect = canvas.getBoundingClientRect();
+    const cx = e.touches ? e.touches[0].clientX : e.clientX;
+    const rel = cx - rect.left - plotBounds.pad.l;
+    const val = Math.max(0, Math.min(plotBounds.xMax, (rel / plotBounds.pw) * plotBounds.xMax));
+    document.getElementById('in-vds').value = val.toFixed(2);
+    update();
+  };
+  canvas.addEventListener('mousedown', e => { dragging = true; move(e); });
+  window.addEventListener('mousemove', e => { if (dragging) move(e); });
+  window.addEventListener('mouseup', () => { dragging = false; });
+  canvas.addEventListener('touchstart', e => { dragging = true; move(e); }, { passive: true });
+  window.addEventListener('touchmove', e => { if (dragging) move(e); }, { passive: true });
+  window.addEventListener('touchend', () => { dragging = false; });
+})();
+
+window.addEventListener('resize', update);
+update();
+requestAnimationFrame(animTick);
+</script>
+</body>
+</html>
