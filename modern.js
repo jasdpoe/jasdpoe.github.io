@@ -25,6 +25,28 @@ Object.assign(STRINGS.en, {
   "dailySummary": "What advances in AI and mathematics make me think about circuit design: new possibilities and the risk of no longer understanding our own solutions.",
   "dailyRead": "Read the reflection"
 });
+Object.assign(STRINGS.es, {
+  "serialLinksTitle": "Serial Links",
+  "serialLinksNote": "Enlaces de alta velocidad · SerDes",
+  "analogBasicsTitle": "Analog Design Basics",
+  "analogBasicsNote": "Dispositivos · Exploradores interactivos",
+  "mosfetDate": "dic 2026",
+  "mosfetTag": "Explorador interactivo · NMOS y PMOS",
+  "mosfetCardTitle": "Regiones de operación del MOSFET",
+  "mosfetCardDesc": "Visualiza corte, triodo y saturación en NMOS y PMOS en tiempo real: observa cómo se forma el canal, ocurre el pinch-off y evoluciona la curva de salida (ID vs. VDS).",
+  "modernLaunch": "Abrir el explorador"
+});
+Object.assign(STRINGS.en, {
+  "serialLinksTitle": "Serial Links",
+  "serialLinksNote": "High-speed wireline · SerDes",
+  "analogBasicsTitle": "Analog Design Basics",
+  "analogBasicsNote": "Devices · Interactive explorers",
+  "mosfetDate": "Dec 2026",
+  "mosfetTag": "Interactive explorer · NMOS & PMOS",
+  "mosfetCardTitle": "MOSFET Operating Regions",
+  "mosfetCardDesc": "Explore cut-off, triode, and saturation for NMOS and PMOS in real time: watch the inversion channel form, pinch off, and trace the output curve (ID vs. VDS).",
+  "modernLaunch": "Open the explorer"
+});
 setLang(document.documentElement.lang);
 if('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches){
   const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('in-view');observer.unobserve(entry.target);}}),{threshold:.08});
