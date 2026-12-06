@@ -24,4 +24,4 @@
 .track-crosslink a{font:normal 22px/1.2 var(--serif);color:var(--ink);display:inline-flex;align-items:center;gap:10px}
 .track-crosslink a:hover{color:var(--accent)}
 @media(max-width:860px){.learning-tracks{grid-template-columns:1fr;gap:20px}}
-@media(max-width:760px){.track-graphic{min-height:175px}.track-graphic svg{height:105px}.track-copy{padding:24px}.track-copy h3{font-size:25px}.track-breadcrumb{padding-top:24px}.track-crosslink{padding:20px}}
+@media(max-width:760px){.contact-actions{flex-wrap:wrap}.track-graphic{min-height:175px}.track-graphic svg{height:105px}.track-copy{padding:24px}.track-copy h3{font-size:25px}.track-breadcrumb{padding-top:24px}.track-crosslink{padding:20px}}
