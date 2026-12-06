@@ -13,8 +13,8 @@ const STRINGS = {
     navContact: 'Contacto',
     heroText: 'Diseño circuitos analógicos para enlaces de alta velocidad: SerDes, wireline y la física detrás de cada bit.',
     heroCtaOther: 'Otros proyectos',
-    signalTitle: 'Transmisor, canal y receptor',
-    signalDesc: 'Ilustración conceptual de una señal que viaja entre dos circuitos integrados. No representa una simulación ni datos medidos.',
+    scopeTop: 'FIG. 01 / DIAGRAMA DE OJO · OSCILOSCOPIO',
+    scopeAria: 'Diagrama de ojo animado tipo osciloscopio cambiando entre PAM-2, PAM-3, PAM-4, PAM-6 y PAM-8',
     aboutP1: 'Soy ingeniero de diseño analógico enfocado en SerDes y enlaces cableados (wireline) de alta velocidad. Me apasiona la intersección entre la teoría y el silicio: el modelado de canales, la integridad de señal y la simulación electromagnética.',
     aboutP2: 'Fuera del laboratorio, creo materiales de aprendizaje sobre diseño de circuitos analógicos y enlaces wireline, todos basados en herramientas de código abierto.',
     proj1Text: 'Herramientas de análisis técnico para portafolios: gráficas diarias con bandas de Bollinger, RSI y volumen.',
@@ -36,8 +36,8 @@ const STRINGS = {
     navContact: 'Contact',
     heroText: 'I design analog circuits for high-speed links: SerDes, wireline, and the physics behind every bit.',
     heroCtaOther: 'Other projects',
-    signalTitle: 'Transmitter, channel, and receiver',
-    signalDesc: 'Conceptual illustration of a signal traveling between two integrated circuits. Not a simulation or measured data.',
+    scopeTop: 'FIG. 01 / EYE DIAGRAM · OSCILLOSCOPE',
+    scopeAria: 'Animated oscilloscope eye diagram switching live between PAM-2, PAM-3, PAM-4, PAM-6, and PAM-8',
     aboutP1: "I'm an analog design engineer focused on SerDes and high-speed wireline links. I'm passionate about the intersection of theory and silicon: channel modeling, signal integrity, and electromagnetic simulation.",
     aboutP2: 'Outside the lab, I build learning materials for analog circuit design and wireline links, all built with open-source tools.',
     proj1Text: 'Technical-analysis tooling for portfolios: daily charts with Bollinger Bands, RSI, and volume.',
@@ -64,6 +64,8 @@ function setLang(lang, updateUrl = false) {
   if (nav && copy.navAria) nav.setAttribute('aria-label', copy.navAria);
   const tools = document.querySelector('.tool-labels');
   if (tools && copy.toolsAria) tools.setAttribute('aria-label', copy.toolsAria);
+  const scopeCanvas = document.getElementById('eye-scope');
+  if (scopeCanvas && copy.scopeAria) scopeCanvas.setAttribute('aria-label', copy.scopeAria);
 
   if (typeof LEARNING_TRACKS !== 'undefined' && typeof LEARNING_UI !== 'undefined') {
     const ui = LEARNING_UI[lang] || LEARNING_UI.es;
@@ -97,6 +99,7 @@ function setLang(lang, updateUrl = false) {
     url.searchParams.set('lang', lang);
     try { history.replaceState(null, '', url); } catch (e) {}
   }
+  document.dispatchEvent(new CustomEvent('site-lang-change', { detail: lang }));
 }
 
 document.querySelectorAll('[data-lang]').forEach(btn => {
