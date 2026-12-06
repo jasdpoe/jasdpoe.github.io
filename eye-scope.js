@@ -273,9 +273,9 @@
   }
 
   function renderFrame() {
-    const rect = canvas.getBoundingClientRect();
-    const cssW = Math.max(240, Math.round(rect.width || 400));
-    const cssH = Math.max(180, Math.round(rect.height || 275));
+    const wrap = canvas.parentElement;
+    const cssW = Math.min(640, Math.max(240, Math.round((wrap && wrap.clientWidth) || 400)));
+    const cssH = Math.round(cssW * (BUF_H / BUF_W));
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const targetW = Math.round(cssW * dpr);
     const targetH = Math.round(cssH * dpr);

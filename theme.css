@@ -24,15 +24,16 @@
 .track-crosslink a{font:normal 22px/1.2 var(--serif);color:var(--ink);display:inline-flex;align-items:center;gap:10px}
 .track-crosslink a:hover{color:var(--accent)}
 @media(max-width:860px){.learning-tracks{grid-template-columns:1fr;gap:20px}}
-.scope-figure{transform:rotate(1deg);transition:transform .25s ease}
+.hero{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.scope-figure{min-width:0;width:100%;max-width:480px;justify-self:end;transform:rotate(1deg);transition:transform .25s ease}
 .scope-figure:hover{transform:rotate(0deg)}
 .scope-status-pill{font:9px/1 var(--mono);letter-spacing:.08em;padding:3px 7px;border-radius:999px;border:1px solid var(--line);color:var(--accent);background:var(--paper)}
-.scope-screen{margin:11px 0 12px;border-radius:11px;overflow:hidden;background:#1a1214;border:1px solid #38292b55;box-shadow:inset 0 0 24px rgba(0,0,0,.45),0 4px 14px rgba(56,41,43,.14)}
-.scope-screen canvas{display:block;width:100%;aspect-ratio:360/248;height:auto}
+.scope-screen{position:relative;width:100%;aspect-ratio:360/248;margin:11px 0 12px;border-radius:11px;overflow:hidden;background:#1a1214;border:1px solid #38292b55;box-shadow:inset 0 0 24px rgba(0,0,0,.45),0 4px 14px rgba(56,41,43,.14)}
+.scope-screen canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
 .signal-figure figcaption.scope-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:11px}
 .scope-pills{display:flex;gap:4px;flex-wrap:wrap}
 .scope-controls button{font:600 9.5px/1 var(--mono);letter-spacing:.04em;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--muted);transition:background .15s,color .15s,border-color .15s}
 .scope-controls button:hover{color:var(--ink);border-color:var(--ink);background:var(--paper)}
 .scope-controls button.is-active{background:var(--ink);color:var(--peach);border-color:var(--ink)}
 .scope-controls .scope-auto.is-active{background:var(--paper);color:var(--accent);border-color:var(--accent)}
-@media(max-width:760px){.scope-figure{transform:none}.scope-controls button{font-size:9px;padding:5px 7px}.contact-actions{flex-wrap:wrap}.track-graphic{min-height:175px}.track-graphic svg{height:105px}.track-copy{padding:24px}.track-copy h3{font-size:25px}.track-breadcrumb{padding-top:24px}.track-crosslink{padding:20px}}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.scope-figure{justify-self:center;transform:none}.scope-controls button{font-size:9px;padding:5px 7px}.contact-actions{flex-wrap:wrap}.track-graphic{min-height:175px}.track-graphic svg{height:105px}.track-copy{padding:24px}.track-copy h3{font-size:25px}.track-breadcrumb{padding-top:24px}.track-crosslink{padding:20px}}
