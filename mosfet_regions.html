@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Interactive MOSFET operating regions explorer (Cut-off, Triode, Saturation) for NMOS and PMOS." />
   <title>MOSFET Operating Regions — Interactive Explorer (NMOS &amp; PMOS)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -50,6 +51,68 @@
     .app {
       max-width: 1120px;
       margin: 0 auto;
+    }
+
+    /* Subtle site navigation bar */
+    .site-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding: 0 4px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+    .site-bar-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .site-bar a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.15s ease;
+    }
+    .site-bar a:hover {
+      color: var(--text);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+    .site-bar .brand-link {
+      font-weight: 700;
+      color: var(--text);
+    }
+    .site-bar .sep {
+      color: var(--border-strong);
+      user-select: none;
+    }
+    .lang-switch {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .lang-switch button {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 4px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .lang-switch button[aria-pressed="true"] {
+      background: var(--surface-alt);
+      color: var(--text);
     }
 
     .card {
@@ -384,28 +447,39 @@
 </head>
 <body>
   <div class="app">
+    <nav class="site-bar" id="site-bar" aria-label="Site navigation">
+      <div class="site-bar-links">
+        <a class="brand-link" href="index.html" data-language-link>Jhoan Salinas</a>
+        <span class="sep" aria-hidden="true">/</span>
+        <a href="analog-design-basics.html" data-language-link id="nav-back">← Back to Analog Design Basics</a>
+      </div>
+      <div class="lang-switch" role="group" aria-label="Idioma / Language">
+        <button type="button" data-lang="es" aria-pressed="false">ES</button>
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      </div>
+    </nav>
     <section class="card">
       <div class="header">
         <div>
-          <div class="kicker">MOSFET DC Operation · Interactive Explorer</div>
-          <h1>MOSFET Operating Regions: Cut-off, Triode &amp; Saturation</h1>
-          <p class="subtitle">
+          <div class="kicker" id="ui-kicker">MOSFET DC Operation · Interactive Explorer</div>
+          <h1 id="ui-title">MOSFET Operating Regions: Cut-off, Triode &amp; Saturation</h1>
+          <p class="subtitle" id="ui-subtitle">
             Adjust the gate drive and drain-source voltage—or drag directly on the I<sub>D</sub>–V<sub>DS</sub> plot—to watch the inversion channel form, taper, and pinch off in real time.
           </p>
         </div>
-        <div class="toggle-group" role="group" aria-label="Transistor Type">
+        <div class="toggle-group" id="type-group" role="group" aria-label="Transistor Type">
           <button class="toggle-btn active" id="btn-nmos" onclick="setType('NMOS')">NMOS</button>
           <button class="toggle-btn" id="btn-pmos" onclick="setType('PMOS')">PMOS</button>
         </div>
       </div>
 
       <div class="preset-row">
-        <span class="preset-label">Try a region:</span>
-        <button class="btn" onclick="applyPreset(0.20, 0.50)">Cut-off (OFF)</button>
-        <button class="btn" onclick="applyPreset(0.75, 0.18)">Triode (Continuous Channel)</button>
-        <button class="btn" onclick="applyPreset(0.70, 0.40)">Pinch-Off Boundary (V_DS = V_OV)</button>
-        <button class="btn" onclick="applyPreset(0.70, 0.80)">Saturation (Pinched-Off)</button>
-        <button class="btn" onclick="resetDefaults()">Reset</button>
+        <span class="preset-label" id="ui-preset-lbl">Try a region:</span>
+        <button class="btn" id="pre-cutoff" onclick="applyPreset(0.20, 0.50)">Cut-off (OFF)</button>
+        <button class="btn" id="pre-tri" onclick="applyPreset(0.75, 0.18)">Triode (Continuous Channel)</button>
+        <button class="btn" id="pre-pinch" onclick="applyPreset(0.70, 0.40)">Pinch-Off Boundary (V_DS = V_OV)</button>
+        <button class="btn" id="pre-sat" onclick="applyPreset(0.70, 0.80)">Saturation (Pinched-Off)</button>
+        <button class="btn" id="pre-reset" onclick="resetDefaults()">Reset</button>
       </div>
 
       <div class="grid-2">
@@ -413,7 +487,7 @@
         <div>
           <div class="viz-box">
             <div class="viz-header">
-              <span class="viz-title">Physical Channel Cross-Section &amp; Current Flow</span>
+              <span class="viz-title" id="ui-cross-title">Physical Channel Cross-Section &amp; Current Flow</span>
               <div style="display:flex; align-items:center; gap:8px;">
                 <button class="btn" id="btn-anim" style="padding:3px 9px; font-size:0.74rem;" onclick="toggleAnim()">⏸ Pause</button>
                 <span id="live-badge"></span>
@@ -453,7 +527,7 @@
 
               <div class="control-item">
                 <div class="control-top">
-                  <span class="control-label">Aspect Ratio W/L</span>
+                  <span class="control-label" id="lbl-wl">Aspect Ratio W/L</span>
                   <span class="control-val" id="val-wl">8</span>
                 </div>
                 <input type="range" id="in-wl" min="1" max="32" step="1" value="8" />
@@ -462,11 +536,11 @@
 
               <div class="control-item" style="grid-column: 1 / -1;">
                 <div class="control-top">
-                  <span class="control-label">Channel-Length Modulation λ (0 = Ideal Square Law)</span>
+                  <span class="control-label" id="lbl-lam">Channel-Length Modulation λ (0 = Ideal Square Law)</span>
                   <span class="control-val" id="val-lam">0.00 V⁻¹</span>
                 </div>
                 <input type="range" id="in-lam" min="0" max="0.40" step="0.01" value="0.00" />
-                <div class="range-meta"><span>0.00 V⁻¹ (flat saturation)</span><span>0.40 V⁻¹ (finite r_o)</span></div>
+                <div class="range-meta"><span id="lam-min">0.00 V⁻¹ (flat saturation)</span><span id="lam-max">0.40 V⁻¹ (finite r_o)</span></div>
               </div>
             </div>
           </div>
@@ -496,11 +570,167 @@
   </div>
 
 <script>
-const COLORS = {
-  cutoff: { fg: '#475569', bg: '#f1f5f9', border: '#94a3b8', label: 'Cut-off' },
-  tri:    { fg: '#d97706', bg: '#fef3c7', border: '#f59e0b', label: 'Triode' },
-  sat:    { fg: '#059669', bg: '#d1fae5', border: '#10b981', label: 'Saturation' }
+const I18N = {
+  en: {
+    pageTitle: 'MOSFET Operating Regions — Interactive Explorer (NMOS & PMOS)',
+    metaDesc: 'Interactive MOSFET operating regions explorer (Cut-off, Triode, Saturation) for NMOS and PMOS.',
+    navAria: 'Site navigation',
+    navBack: '← Back to Analog Design Basics',
+    kicker: 'MOSFET DC Operation · Interactive Explorer',
+    title: 'MOSFET Operating Regions: Cut-off, Triode & Saturation',
+    subtitle: 'Adjust the gate drive and drain-source voltage—or drag directly on the I<sub>D</sub>–V<sub>DS</sub> plot—to watch the inversion channel form, taper, and pinch off in real time.',
+    typeAria: 'Transistor Type',
+    presetLbl: 'Try a region:',
+    preCutoff: 'Cut-off (OFF)',
+    preTri: 'Triode (Continuous Channel)',
+    prePinch: 'Pinch-Off Boundary (V_DS = V_OV)',
+    prePinchP: 'Pinch-Off Boundary (V_SD = V_OV)',
+    preSat: 'Saturation (Pinched-Off)',
+    preReset: 'Reset',
+    crossTitle: 'Physical Channel Cross-Section & Current Flow',
+    crossAria: 'MOSFET channel cross-section with animated current flow',
+    pause: '⏸ Pause',
+    play: '▶ Play',
+    lblVgsN: 'V<sub>GS</sub> (Gate Drive)',
+    lblVgsP: 'V<sub>SG</sub> (Gate Drive)',
+    lblVdsN: 'V<sub>DS</sub> (Drain-Source)',
+    lblVdsP: 'V<sub>SD</sub> (Source-Drain)',
+    lblVtN: 'V<sub>tn</sub> (Threshold)',
+    lblVtP: '|V<sub>tp</sub>| (Threshold)',
+    lblWl: 'Aspect Ratio W/L',
+    lblLam: 'Channel-Length Modulation λ (0 = Ideal Square Law)',
+    lamMin: '0.00 V⁻¹ (flat saturation)',
+    lamMax: '0.40 V⁻¹ (finite r_o)',
+    chartTitleN: 'Output Characteristics: I<sub>D</sub> vs V<sub>DS</sub>',
+    chartTitleP: 'Output Characteristics: I<sub>D</sub> vs V<sub>SD</sub>',
+    chartHintN: 'Click or drag on the plot to sweep V<sub>DS</sub>',
+    chartHintP: 'Click or drag on the plot to sweep V<sub>SD</sub>',
+    regCutoff: 'Cut-off',
+    regTri: 'Triode',
+    regSat: 'Saturation',
+    roOpen: '∞ (Open)',
+    roIdeal: '∞ (Ideal)',
+    roTriSub: 'r_DS (triode)',
+    kpiVov: 'Overdrive V<sub>OV</sub>',
+    kpiOff: 'Channel OFF',
+    kpiTri: 'Triode',
+    kpiPinch: 'Pinch-off',
+    kpiId: 'Drain Current I<sub>D</sub>',
+    kpiRo: 'Output Resistance',
+    eqCutoffNote: 'No inversion channel is induced',
+    refCutoffTitle: 'Cut-off Region',
+    refCutoffBadge: 'OFF',
+    refCutoffEq: 'I_D = 0 (no channel)',
+    refTriTitle: 'Triode Region',
+    refTriBadge: 'Continuous',
+    refSatTitle: 'Saturation Region',
+    refSatBadge: 'Pinched-Off',
+    andWord: 'and',
+    svgNoChannel: 'No inversion channel',
+    svgContN: 'Continuous n-channel (voltage-controlled resistor)',
+    svgContP: 'Continuous p-channel (voltage-controlled resistor)',
+    svgPinch: 'Pinch-off point (carriers accelerate across gap to drain)',
+    svgConv: 'Conventional I_D',
+    svgNoFlow: 'Conventional I_D = 0 (no current flow)',
+    svgElectrons: 'e⁻ electrons (S → D)',
+    svgHoles: 'h⁺ holes (S → D)',
+    svgBodyN: 'p-type body (substrate)',
+    svgBodyP: 'n-well body',
+    svgOxide: 'SiO₂ Gate Oxide',
+    svgGate: 'Gate',
+    plotTri: 'TRIODE',
+    plotSatN: 'SATURATION (V_DS ≥ V_OV)',
+    plotSatP: 'SATURATION (V_SD ≥ V_OV)',
+    plotAxisN: 'Drain-Source Voltage V_DS (V)',
+    plotAxisP: 'Source-Drain Voltage V_SD (V)'
+  },
+  es: {
+    pageTitle: 'Regiones de operación del MOSFET — Explorador interactivo (NMOS y PMOS)',
+    metaDesc: 'Explorador interactivo de las regiones de operación del MOSFET (corte, triodo y saturación) para NMOS y PMOS.',
+    navAria: 'Navegación del sitio',
+    navBack: '← Volver a Fundamentos de diseño analógico',
+    kicker: 'Operación DC del MOSFET · Explorador interactivo',
+    title: 'Regiones de operación del MOSFET: Corte, Triodo y Saturación',
+    subtitle: 'Ajusta el voltaje de compuerta y drenaje-fuente — o arrastra directamente sobre la curva I<sub>D</sub>–V<sub>DS</sub> — para ver cómo se forma, se estrecha y se estrangula (pinch-off) el canal en tiempo real.',
+    typeAria: 'Tipo de transistor',
+    presetLbl: 'Prueba una región:',
+    preCutoff: 'Corte (OFF)',
+    preTri: 'Triodo (Canal continuo)',
+    prePinch: 'Límite de pinch-off (V_DS = V_OV)',
+    prePinchP: 'Límite de pinch-off (V_SD = V_OV)',
+    preSat: 'Saturación (Pinch-off)',
+    preReset: 'Reiniciar',
+    crossTitle: 'Corte transversal del canal físico y flujo de corriente',
+    crossAria: 'Corte transversal del canal del MOSFET con flujo de corriente animado',
+    pause: '⏸ Pausar',
+    play: '▶ Reanudar',
+    lblVgsN: 'V<sub>GS</sub> (Compuerta-Fuente)',
+    lblVgsP: 'V<sub>SG</sub> (Fuente-Compuerta)',
+    lblVdsN: 'V<sub>DS</sub> (Drenaje-Fuente)',
+    lblVdsP: 'V<sub>SD</sub> (Fuente-Drenaje)',
+    lblVtN: 'V<sub>tn</sub> (Umbral)',
+    lblVtP: '|V<sub>tp</sub>| (Umbral)',
+    lblWl: 'Relación de aspecto W/L',
+    lblLam: 'Modulación de longitud de canal λ (0 = ley cuadrática ideal)',
+    lamMin: '0.00 V⁻¹ (saturación plana)',
+    lamMax: '0.40 V⁻¹ (r_o finita)',
+    chartTitleN: 'Características de salida: I<sub>D</sub> vs. V<sub>DS</sub>',
+    chartTitleP: 'Características de salida: I<sub>D</sub> vs. V<sub>SD</sub>',
+    chartHintN: 'Haz clic o arrastra en la gráfica para barrer V<sub>DS</sub>',
+    chartHintP: 'Haz clic o arrastra en la gráfica para barrer V<sub>SD</sub>',
+    regCutoff: 'Corte',
+    regTri: 'Triodo',
+    regSat: 'Saturación',
+    roOpen: '∞ (Abierto)',
+    roIdeal: '∞ (Ideal)',
+    roTriSub: 'r_DS (triodo)',
+    kpiVov: 'Sobretensión V<sub>OV</sub>',
+    kpiOff: 'Canal apagado',
+    kpiTri: 'Triodo',
+    kpiPinch: 'Pinch-off',
+    kpiId: 'Corriente de drenaje I<sub>D</sub>',
+    kpiRo: 'Resistencia de salida',
+    eqCutoffNote: 'No se induce canal de inversión',
+    refCutoffTitle: 'Región de corte',
+    refCutoffBadge: 'OFF',
+    refCutoffEq: 'I_D = 0 (sin canal)',
+    refTriTitle: 'Región de triodo',
+    refTriBadge: 'Continuo',
+    refSatTitle: 'Región de saturación',
+    refSatBadge: 'Pinch-off',
+    andWord: 'y',
+    svgNoChannel: 'Sin canal de inversión',
+    svgContN: 'Canal n continuo (resistor controlado por voltaje)',
+    svgContP: 'Canal p continuo (resistor controlado por voltaje)',
+    svgPinch: 'Punto de pinch-off (portadores aceleran hacia el drenaje)',
+    svgConv: 'I_D convencional',
+    svgNoFlow: 'I_D convencional = 0 (sin flujo de corriente)',
+    svgElectrons: 'electrones e⁻ (S → D)',
+    svgHoles: 'huecos h⁺ (S → D)',
+    svgBodyN: 'Cuerpo tipo p (sustrato)',
+    svgBodyP: 'Pozo tipo n',
+    svgOxide: 'Óxido de compuerta SiO₂',
+    svgGate: 'Compuerta',
+    plotTri: 'TRIODO',
+    plotSatN: 'SATURACIÓN (V_DS ≥ V_OV)',
+    plotSatP: 'SATURACIÓN (V_SD ≥ V_OV)',
+    plotAxisN: 'Voltaje drenaje-fuente V_DS (V)',
+    plotAxisP: 'Voltaje fuente-drenaje V_SD (V)'
+  }
 };
+
+let currentLang = 'en';
+function t(key) { return (I18N[currentLang] || I18N.en)[key]; }
+
+const COLORS = {
+  cutoff: { fg: '#475569', bg: '#f1f5f9', border: '#94a3b8' },
+  tri:    { fg: '#d97706', bg: '#fef3c7', border: '#f59e0b' },
+  sat:    { fg: '#059669', bg: '#d1fae5', border: '#10b981' }
+};
+
+function regionLabel(region) {
+  return region === 'cutoff' ? t('regCutoff') : (region === 'tri' ? t('regTri') : t('regSat'));
+}
 
 let mosType = 'NMOS';
 let plotBounds = null;
@@ -510,10 +740,68 @@ let animPhase = 0;
 let lastAnimTime = performance.now();
 let flowState = { isN: true, id: 0, region: 'cutoff', dSrc: 0, dDrn: 0, pinchX: 325, vov: 0 };
 
+function applyStaticLabels() {
+  const isN = mosType === 'NMOS';
+  document.documentElement.lang = currentLang;
+  document.title = t('pageTitle');
+  const metaDesc = document.querySelector('meta[name="description"]');
+  if (metaDesc) metaDesc.content = t('metaDesc');
+
+  document.getElementById('site-bar').setAttribute('aria-label', t('navAria'));
+  document.getElementById('nav-back').textContent = t('navBack');
+  document.getElementById('ui-kicker').textContent = t('kicker');
+  document.getElementById('ui-title').textContent = t('title');
+  document.getElementById('ui-subtitle').innerHTML = t('subtitle');
+  document.getElementById('type-group').setAttribute('aria-label', t('typeAria'));
+  document.getElementById('ui-preset-lbl').textContent = t('presetLbl');
+  document.getElementById('pre-cutoff').textContent = t('preCutoff');
+  document.getElementById('pre-tri').textContent = t('preTri');
+  document.getElementById('pre-pinch').textContent = isN ? t('prePinch') : t('prePinchP');
+  document.getElementById('pre-sat').textContent = t('preSat');
+  document.getElementById('pre-reset').textContent = t('preReset');
+  document.getElementById('ui-cross-title').textContent = t('crossTitle');
+  document.getElementById('cross-svg').setAttribute('aria-label', t('crossAria'));
+  document.getElementById('btn-anim').textContent = animRunning ? t('pause') : t('play');
+
+  document.getElementById('lbl-vgs').innerHTML = isN ? t('lblVgsN') : t('lblVgsP');
+  document.getElementById('lbl-vds').innerHTML = isN ? t('lblVdsN') : t('lblVdsP');
+  document.getElementById('lbl-vt').innerHTML  = isN ? t('lblVtN') : t('lblVtP');
+  document.getElementById('lbl-wl').textContent = t('lblWl');
+  document.getElementById('lbl-lam').textContent = t('lblLam');
+  document.getElementById('lam-min').textContent = t('lamMin');
+  document.getElementById('lam-max').textContent = t('lamMax');
+  document.getElementById('chart-title').innerHTML = isN ? t('chartTitleN') : t('chartTitleP');
+  document.getElementById('chart-hint').innerHTML = isN ? t('chartHintN') : t('chartHintP');
+  document.getElementById('proc-lbl').textContent = isN ? 'μnCox = 700 μA/V²' : 'μpCox = 350 μA/V²';
+
+  document.querySelectorAll('[data-lang]').forEach(btn => {
+    btn.setAttribute('aria-pressed', String(btn.dataset.lang === currentLang));
+  });
+  document.querySelectorAll('[data-language-link]').forEach(link => {
+    const raw = link.getAttribute('href');
+    if (!raw || raw.startsWith('#')) return;
+    const url = new URL(raw, location.href);
+    url.searchParams.set('lang', currentLang);
+    link.setAttribute('href', url.pathname + url.search + url.hash);
+  });
+}
+
+function setLang(lang, updateUrl = false) {
+  currentLang = I18N[lang] ? lang : 'en';
+  try { localStorage.setItem('retro-lang', currentLang); } catch (e) {}
+  if (updateUrl) {
+    const url = new URL(location.href);
+    url.searchParams.set('lang', currentLang);
+    try { history.replaceState(null, '', url); } catch (e) {}
+  }
+  applyStaticLabels();
+  update();
+}
+
 function toggleAnim() {
   animRunning = !animRunning;
   const btn = document.getElementById('btn-anim');
-  btn.textContent = animRunning ? '⏸ Pause' : '▶ Play';
+  btn.textContent = animRunning ? t('pause') : t('play');
   if (animRunning) lastAnimTime = performance.now();
 }
 
@@ -538,17 +826,7 @@ function setType(type) {
   mosType = type;
   document.getElementById('btn-nmos').classList.toggle('active', type === 'NMOS');
   document.getElementById('btn-pmos').classList.toggle('active', type === 'PMOS');
-  const isN = type === 'NMOS';
-  document.getElementById('lbl-vgs').innerHTML = isN ? 'V<sub>GS</sub> (Gate Drive)' : 'V<sub>SG</sub> (Gate Drive)';
-  document.getElementById('lbl-vds').innerHTML = isN ? 'V<sub>DS</sub> (Drain-Source)' : 'V<sub>SD</sub> (Source-Drain)';
-  document.getElementById('lbl-vt').innerHTML  = isN ? 'V<sub>tn</sub> (Threshold)' : '|V<sub>tp</sub>| (Threshold)';
-  document.getElementById('chart-title').innerHTML = isN
-    ? 'Output Characteristics: I<sub>D</sub> vs V<sub>DS</sub>'
-    : 'Output Characteristics: I<sub>D</sub> vs V<sub>SD</sub>';
-  document.getElementById('chart-hint').innerHTML = isN
-    ? 'Click or drag on the plot to sweep V<sub>DS</sub>'
-    : 'Click or drag on the plot to sweep V<sub>SD</sub>';
-  document.getElementById('proc-lbl').textContent = isN ? 'μnCox = 700 μA/V²' : 'μpCox = 350 μA/V²';
+  applyStaticLabels();
   update();
 }
 
@@ -588,26 +866,26 @@ function update() {
   const c = COLORS[res.region];
 
   document.getElementById('live-badge').innerHTML =
-    `<span class="badge badge-${res.region}"><span class="dot dot-${res.region}"></span>${c.label}</span>`;
+    `<span class="badge badge-${res.region}"><span class="dot dot-${res.region}"></span>${regionLabel(res.region)}</span>`;
 
   drawCrossSection(isN, vgs, vds, vt, res.region, res.id);
   drawIVChart(isN, vgs, vds, vt, k, lam, res);
 
   // Compute small-signal output conductance / resistance
-  let roLabel = '∞ (Open)';
+  let roLabel = t('roOpen');
   let roSub = 'I_D = 0';
   if (res.region === 'tri') {
     const gds = k * Math.max(0, res.vov - vds);
     const rds = gds > 1e-9 ? 1 / gds : Infinity;
     roLabel = isFinite(rds) ? (rds >= 1000 ? `${(rds / 1000).toFixed(2)} kΩ` : `${rds.toFixed(0)} Ω`) : '∞';
-    roSub = 'r_DS (triode)';
+    roSub = t('roTriSub');
   } else if (res.region === 'sat') {
     if (lam > 0 && res.id > 0) {
       const ro = (1 + lam * vds) / (lam * res.id);
       roLabel = ro >= 1e6 ? `${(ro / 1e6).toFixed(2)} MΩ` : `${(ro / 1e3).toFixed(1)} kΩ`;
       roSub = 'r_o ≈ 1/(λI_D)';
     } else {
-      roLabel = '∞ (Ideal)';
+      roLabel = t('roIdeal');
       roSub = 'λ = 0';
     }
   }
@@ -618,22 +896,22 @@ function update() {
 
   document.getElementById('kpis').innerHTML = `
     <div class="kpi-card">
-      <div class="kpi-label">Overdrive V<sub>OV</sub></div>
+      <div class="kpi-label">${t('kpiVov')}</div>
       <div class="kpi-value">${(res.vov * 1000).toFixed(0)} mV</div>
       <div class="kpi-sub">${lGS} − ${lVt}</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">${lGD}</div>
       <div class="kpi-value">${(vgd * 1000).toFixed(0)} mV</div>
-      <div class="kpi-sub">${res.vov <= 0 ? 'Channel OFF' : (vgd > vt ? `&gt; ${lVt} (Triode)` : `≤ ${lVt} (Pinch-off)`)}</div>
+      <div class="kpi-sub">${res.vov <= 0 ? t('kpiOff') : (vgd > vt ? `&gt; ${lVt} (${t('kpiTri')})` : `≤ ${lVt} (${t('kpiPinch')})`)}</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">Drain Current I<sub>D</sub></div>
+      <div class="kpi-label">${t('kpiId')}</div>
       <div class="kpi-value">${fmtI(res.id)}</div>
       <div class="kpi-sub">k'·W/L = ${(k * 1e3).toFixed(2)} mA/V²</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">Output Resistance</div>
+      <div class="kpi-label">${t('kpiRo')}</div>
       <div class="kpi-value">${roLabel}</div>
       <div class="kpi-sub">${roSub}</div>
     </div>
@@ -647,28 +925,28 @@ function update() {
   eqEl.style.borderLeftColor = c.border;
 
   if (res.region === 'cutoff') {
-    eqEl.innerHTML = `<strong>${mosType} Cut-off:</strong> ${sGS} (${vgs.toFixed(2)} V) ≤ ${sVt} (${vt.toFixed(2)} V)<br/>No inversion channel is induced ⇒ <strong>I_D = 0</strong>`;
+    eqEl.innerHTML = `<strong>${mosType} ${t('regCutoff')}:</strong> ${sGS} (${vgs.toFixed(2)} V) ≤ ${sVt} (${vt.toFixed(2)} V)<br/>${t('eqCutoffNote')} ⇒ <strong>I_D = 0</strong>`;
   } else if (res.region === 'tri') {
-    eqEl.innerHTML = `<strong>${mosType} Triode:</strong> ${sDS} (${vds.toFixed(2)} V) &lt; V_OV (${res.vov.toFixed(2)} V)<br/>I_D = ${(k*1e3).toFixed(2)} mA/V² · [ ${res.vov.toFixed(2)}·${vds.toFixed(2)} − ½(${vds.toFixed(2)})² ]${lamTerm} = <strong>${fmtI(res.id)}</strong>`;
+    eqEl.innerHTML = `<strong>${mosType} ${t('regTri')}:</strong> ${sDS} (${vds.toFixed(2)} V) &lt; V_OV (${res.vov.toFixed(2)} V)<br/>I_D = ${(k*1e3).toFixed(2)} mA/V² · [ ${res.vov.toFixed(2)}·${vds.toFixed(2)} − ½(${vds.toFixed(2)})² ]${lamTerm} = <strong>${fmtI(res.id)}</strong>`;
   } else {
-    eqEl.innerHTML = `<strong>${mosType} Saturation:</strong> ${sDS} (${vds.toFixed(2)} V) ≥ V_OV (${res.vov.toFixed(2)} V)<br/>I_D = ½ · ${(k*1e3).toFixed(2)} mA/V² · (${res.vov.toFixed(2)})²${lamTerm} = <strong>${fmtI(res.id)}</strong>`;
+    eqEl.innerHTML = `<strong>${mosType} ${t('regSat')}:</strong> ${sDS} (${vds.toFixed(2)} V) ≥ V_OV (${res.vov.toFixed(2)} V)<br/>I_D = ½ · ${(k*1e3).toFixed(2)} mA/V² · (${res.vov.toFixed(2)})²${lamTerm} = <strong>${fmtI(res.id)}</strong>`;
   }
 
   // Highlight active reference card
   document.getElementById('ref-grid').innerHTML = `
     <div class="ref-card ${res.region === 'cutoff' ? 'active-cutoff' : ''}">
-      <div class="ref-title"><span>Cut-off Region</span><span class="badge badge-cutoff">OFF</span></div>
+      <div class="ref-title"><span>${t('refCutoffTitle')}</span><span class="badge badge-cutoff">${t('refCutoffBadge')}</span></div>
       <div class="ref-cond">${sGS} ≤ ${sVt}</div>
-      <div class="ref-eq">I_D = 0 (no channel)</div>
+      <div class="ref-eq">${t('refCutoffEq')}</div>
     </div>
     <div class="ref-card ${res.region === 'tri' ? 'active-tri' : ''}">
-      <div class="ref-title"><span>Triode Region</span><span class="badge badge-tri">Continuous</span></div>
-      <div class="ref-cond">${sGS} &gt; ${sVt} and ${sDS} &lt; V_OV</div>
+      <div class="ref-title"><span>${t('refTriTitle')}</span><span class="badge badge-tri">${t('refTriBadge')}</span></div>
+      <div class="ref-cond">${sGS} &gt; ${sVt} ${t('andWord')} ${sDS} &lt; V_OV</div>
       <div class="ref-eq">I_D = k'·(W/L)·(V_OV − ½${sDS})·${sDS}</div>
     </div>
     <div class="ref-card ${res.region === 'sat' ? 'active-sat' : ''}">
-      <div class="ref-title"><span>Saturation Region</span><span class="badge badge-sat">Pinched-Off</span></div>
-      <div class="ref-cond">${sGS} &gt; ${sVt} and ${sDS} ≥ V_OV</div>
+      <div class="ref-title"><span>${t('refSatTitle')}</span><span class="badge badge-sat">${t('refSatBadge')}</span></div>
+      <div class="ref-cond">${sGS} &gt; ${sVt} ${t('andWord')} ${sDS} ≥ V_OV</div>
       <div class="ref-eq">I_D = ½·k'·(W/L)·V_OV²${lam > 0 ? '·(1+λ' + sDS + ')' : ''}</div>
     </div>
   `;
@@ -694,18 +972,18 @@ function drawCrossSection(isN, vgs, vds, vt, region, id) {
 
   let channelSVG = '';
   if (region === 'cutoff' || dSrc <= 0.8) {
-    channelSVG = `<text x="240" y="171" text-anchor="middle" font-size="11.5" font-weight="600" fill="#64748b">No inversion channel (${isN ? 'V_GS ≤ V_tn' : 'V_SG ≤ |V_tp|'}) — I_D = 0</text>`;
+    channelSVG = `<text x="240" y="171" text-anchor="middle" font-size="11.5" font-weight="600" fill="#64748b">${t('svgNoChannel')} (${isN ? 'V_GS ≤ V_tn' : 'V_SG ≤ |V_tp|'}) — I_D = 0</text>`;
   } else if (region === 'tri') {
     channelSVG = `
       <polygon points="155,116 325,116 325,${116 + dDrn} 155,${116 + dSrc}" fill="${chFill}" fill-opacity="0.58" stroke="${chStroke}" stroke-width="1.6"/>
-      <text x="240" y="171" text-anchor="middle" font-size="11" font-weight="700" fill="${chStroke}">Continuous ${isN ? 'n' : 'p'}-channel (voltage-controlled resistor)</text>
+      <text x="240" y="171" text-anchor="middle" font-size="11" font-weight="700" fill="${chStroke}">${isN ? t('svgContN') : t('svgContP')}</text>
     `;
   } else {
     channelSVG = `
       <polygon points="155,116 ${pinchX},116 155,${116 + dSrc}" fill="${chFill}" fill-opacity="0.58" stroke="${chStroke}" stroke-width="1.6"/>
       ${pinchX < 322 ? `<line x1="${pinchX}" y1="116" x2="325" y2="116" stroke="#ef4444" stroke-width="2" stroke-dasharray="4 3"/>` : ''}
       <circle cx="${pinchX}" cy="116" r="4.2" fill="#dc2626"/>
-      <text x="240" y="171" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">Pinch-off point (carriers accelerate across gap to drain)</text>
+      <text x="240" y="171" text-anchor="middle" font-size="10.8" font-weight="700" fill="#dc2626">${t('svgPinch')}</text>
     `;
   }
 
@@ -741,27 +1019,27 @@ function drawCrossSection(isN, vgs, vds, vt, region, id) {
       ${dArrow}
       <text x="416" y="85" text-anchor="middle" font-size="11" font-weight="800" fill="${idColor}">I_D</text>
       <text x="240" y="189" text-anchor="middle" font-size="10.2" font-weight="700" fill="${idColor}">
-        Conventional I_D (${isN ? 'D → S' : 'S → D'}): ${fmtI(id)}
+        ${t('svgConv')} (${isN ? 'D → S' : 'S → D'}): ${fmtI(id)}
       </text>
       ${chDirArrow}
     `;
   } else {
     idArrowsSVG = `
       <text x="240" y="196" text-anchor="middle" font-size="10.5" font-weight="700" fill="#94a3b8">
-        Conventional I_D = 0 (no current flow)
+        ${t('svgNoFlow')}
       </text>
     `;
   }
 
   // Bottom mini legend explaining conventional current vs carrier motion
   const carrierLegend = isN
-    ? `<circle cx="92" cy="252" r="4.2" fill="#0369a1"/><text x="102" y="256" font-size="10.5" font-weight="600" fill="#334155">e⁻ electrons (S → D)</text>`
-    : `<circle cx="92" cy="252" r="4.2" fill="#be185d"/><text x="102" y="256" font-size="10.5" font-weight="600" fill="#334155">h⁺ holes (S → D)</text>`;
+    ? `<circle cx="84" cy="252" r="4.2" fill="#0369a1"/><text x="94" y="256" font-size="10.5" font-weight="600" fill="#334155">${t('svgElectrons')}</text>`
+    : `<circle cx="84" cy="252" r="4.2" fill="#be185d"/><text x="94" y="256" font-size="10.5" font-weight="600" fill="#334155">${t('svgHoles')}</text>`;
 
   svg.innerHTML = `
     <!-- Body -->
     <rect x="28" y="116" width="424" height="118" rx="9" fill="${isN ? '#e0f2fe' : '#fce7f3'}" stroke="#94a3b8" stroke-width="1.5"/>
-    <text x="240" y="223" text-anchor="middle" font-size="11" font-weight="600" fill="#475569">${isN ? 'p-type body (substrate)' : 'n-well body'}</text>
+    <text x="240" y="223" text-anchor="middle" font-size="11" font-weight="600" fill="#475569">${isN ? t('svgBodyN') : t('svgBodyP')}</text>
 
     <!-- Source & Drain diffusions -->
     <rect x="75" y="116" width="80" height="36" rx="10" fill="${isN ? '#93c5fd' : '#f9a8d4'}" stroke="#475569" stroke-width="1.5"/>
@@ -773,9 +1051,9 @@ function drawCrossSection(isN, vgs, vds, vt, region, id) {
 
     <!-- SiO2 & Gate -->
     <rect x="150" y="99" width="180" height="17" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.2"/>
-    <text x="240" y="111" text-anchor="middle" font-size="10" font-weight="700" fill="#854d0e">SiO₂ Gate Oxide</text>
+    <text x="240" y="111" text-anchor="middle" font-size="10" font-weight="700" fill="#854d0e">${t('svgOxide')}</text>
     <rect x="155" y="79" width="170" height="20" rx="3" fill="#334155"/>
-    <text x="240" y="93" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">Gate</text>
+    <text x="240" y="93" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${t('svgGate')}</text>
 
     <!-- Terminal Leads -->
     <line x1="115" y1="116" x2="115" y2="38" stroke="#0f172a" stroke-width="2.2"/>
@@ -808,7 +1086,7 @@ function drawCrossSection(isN, vgs, vds, vt, region, id) {
     ${carrierLegend}
     <line x1="252" y1="252" x2="274" y2="252" stroke="#dc2626" stroke-width="2.2"/>
     <polygon points="${isN ? '248,252 256,248 256,256' : '278,252 270,248 270,256'}" fill="#dc2626"/>
-    <text x="284" y="256" font-size="10.5" font-weight="600" fill="#334155">Conventional I_D (${isN ? 'D → S' : 'S → D'})</text>
+    <text x="284" y="256" font-size="10.5" font-weight="600" fill="#334155">${t('svgConv')} (${isN ? 'D → S' : 'S → D'})</text>
   `;
   renderFlowLayer();
 }
@@ -1084,13 +1362,18 @@ function drawIVChart(isN, vgs, vds, vt, k, lam, res) {
 
   // Corner labels & X axis
   ctx.fillStyle = COLORS.tri.fg; ctx.font = '700 11px Inter, sans-serif'; ctx.textAlign = 'left';
-  ctx.fillText('TRIODE', pad.l + 8, pad.t + 15);
+  ctx.fillText(t('plotTri'), pad.l + 8, pad.t + 15);
   ctx.fillStyle = COLORS.sat.fg; ctx.textAlign = 'right';
-  ctx.fillText(isN ? 'SATURATION (V_DS ≥ V_OV)' : 'SATURATION (V_SD ≥ V_OV)', pad.l + pw - 8, pad.t + 15);
+  ctx.fillText(isN ? t('plotSatN') : t('plotSatP'), pad.l + pw - 8, pad.t + 15);
 
   ctx.fillStyle = '#0f172a'; ctx.font = '600 12px Inter, sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText(isN ? 'Drain-Source Voltage V_DS (V)' : 'Source-Drain Voltage V_SD (V)', pad.l + pw / 2, h - 8);
+  ctx.fillText(isN ? t('plotAxisN') : t('plotAxisP'), pad.l + pw / 2, h - 8);
 }
+
+// Wire language toggle
+document.querySelectorAll('[data-lang]').forEach(btn => {
+  btn.addEventListener('click', () => setLang(btn.dataset.lang, true));
+});
 
 // Wire sliders
 ['in-vgs', 'in-vds', 'in-vt', 'in-wl', 'in-lam'].forEach(id => {
@@ -1119,7 +1402,14 @@ function drawIVChart(isN, vgs, vds, vt, k, lam, res) {
 })();
 
 window.addEventListener('resize', update);
-update();
+let initialLang = 'en';
+try {
+  const saved = localStorage.getItem('retro-lang');
+  if (saved === 'es' || saved === 'en') initialLang = saved;
+} catch (e) {}
+const requestedLang = new URLSearchParams(location.search).get('lang');
+if (requestedLang === 'es' || requestedLang === 'en') initialLang = requestedLang;
+setLang(initialLang);
 requestAnimationFrame(animTick);
 </script>
 </body>
