@@ -209,6 +209,7 @@
       background: var(--surface);
       color: var(--text);
       cursor: pointer;
+      white-space: nowrap;
       transition: all 0.15s ease;
     }
     .btn:hover {
@@ -302,14 +303,15 @@
     .control-top {
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 5px;
+      align-items: center;
+      margin-bottom: 6px;
       gap: 6px;
     }
     .control-label {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
       color: var(--text);
+      white-space: nowrap;
     }
     .control-val {
       font-family: 'JetBrains Mono', monospace;
@@ -319,6 +321,51 @@
       background: var(--accent-soft);
       padding: 1px 7px;
       border-radius: 5px;
+      white-space: nowrap;
+    }
+    .control-input-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: var(--accent-soft);
+      border: 1px solid #bae6fd;
+      border-radius: 6px;
+      padding: 1px 6px 1px 4px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+    .control-input-wrap:focus-within {
+      background: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.18);
+    }
+    .control-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent-dark);
+      background: transparent;
+      border: none;
+      outline: none;
+      text-align: right;
+      width: 3.4em;
+      padding: 0;
+      -moz-appearance: textfield;
+    }
+    .control-num.wide {
+      width: 4.1em;
+    }
+    .control-num::-webkit-outer-spin-button,
+    .control-num::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .control-unit {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--accent-dark);
+      opacity: 0.85;
+      user-select: none;
     }
     input[type="range"] {
       width: 100%;
@@ -475,10 +522,10 @@
 
       <div class="preset-row">
         <span class="preset-label" id="ui-preset-lbl">Try a region:</span>
-        <button class="btn" id="pre-cutoff" onclick="applyPreset(0.20, 0.50)">Cut-off (OFF)</button>
-        <button class="btn" id="pre-tri" onclick="applyPreset(0.75, 0.18)">Triode (Continuous Channel)</button>
-        <button class="btn" id="pre-pinch" onclick="applyPreset(0.70, 0.40)">Pinch-Off Boundary (V_DS = V_OV)</button>
-        <button class="btn" id="pre-sat" onclick="applyPreset(0.70, 0.80)">Saturation (Pinched-Off)</button>
+        <button class="btn" id="pre-cutoff" onclick="applyRegionPreset('cutoff')">Cut-off (OFF)</button>
+        <button class="btn" id="pre-tri" onclick="applyRegionPreset('tri')">Triode (Continuous Channel)</button>
+        <button class="btn" id="pre-pinch" onclick="applyRegionPreset('pinch')">Pinch-Off Boundary (V_DS = V_OV)</button>
+        <button class="btn" id="pre-sat" onclick="applyRegionPreset('sat')">Saturation (Pinched-Off)</button>
         <button class="btn" id="pre-reset" onclick="resetDefaults()">Reset</button>
       </div>
 
@@ -519,10 +566,25 @@
               <div class="control-item">
                 <div class="control-top">
                   <span class="control-label" id="lbl-vt">V<sub>tn</sub> (Threshold)</span>
-                  <span class="control-val" id="val-vt">0.30 V</span>
+                  <label class="control-input-wrap">
+                    <input type="number" class="control-num" id="num-vt" min="0.10" max="0.90" step="0.01" value="0.30" aria-label="Threshold voltage Vth (V)" />
+                    <span class="control-unit">V</span>
+                  </label>
                 </div>
-                <input type="range" id="in-vt" min="0.10" max="0.60" step="0.01" value="0.30" />
-                <div class="range-meta"><span>0.10 V</span><span>0.60 V</span></div>
+                <input type="range" id="in-vt" min="0.10" max="0.90" step="0.01" value="0.30" />
+                <div class="range-meta"><span>0.10 V</span><span>0.90 V</span></div>
+              </div>
+
+              <div class="control-item">
+                <div class="control-top">
+                  <span class="control-label" id="lbl-ucox">μ<sub>n</sub>C<sub>ox</sub></span>
+                  <label class="control-input-wrap">
+                    <input type="number" class="control-num wide" id="num-ucox" min="50" max="1500" step="1" value="700" aria-label="Process transconductance parameter μCox (μA/V²)" />
+                    <span class="control-unit">μA/V²</span>
+                  </label>
+                </div>
+                <input type="range" id="in-ucox" min="50" max="1500" step="10" value="700" />
+                <div class="range-meta"><span>50 μA/V²</span><span>1500 μA/V²</span></div>
               </div>
 
               <div class="control-item">
@@ -534,13 +596,13 @@
                 <div class="range-meta"><span>1</span><span>32</span></div>
               </div>
 
-              <div class="control-item" style="grid-column: 1 / -1;">
+              <div class="control-item">
                 <div class="control-top">
-                  <span class="control-label" id="lbl-lam">Channel-Length Modulation λ (0 = Ideal Square Law)</span>
+                  <span class="control-label" id="lbl-lam">CLM Factor λ</span>
                   <span class="control-val" id="val-lam">0.00 V⁻¹</span>
                 </div>
                 <input type="range" id="in-lam" min="0" max="0.40" step="0.01" value="0.00" />
-                <div class="range-meta"><span id="lam-min">0.00 V⁻¹ (flat saturation)</span><span id="lam-max">0.40 V⁻¹ (finite r_o)</span></div>
+                <div class="range-meta"><span id="lam-min">0.00 (ideal)</span><span id="lam-max">0.40 V⁻¹</span></div>
               </div>
             </div>
           </div>
@@ -597,10 +659,16 @@ const I18N = {
     lblVdsP: 'V<sub>SD</sub> (Source-Drain)',
     lblVtN: 'V<sub>tn</sub> (Threshold)',
     lblVtP: '|V<sub>tp</sub>| (Threshold)',
+    lblUcoxN: 'μ<sub>n</sub>C<sub>ox</sub>',
+    lblUcoxP: 'μ<sub>p</sub>C<sub>ox</sub>',
+    ariaVtN: 'Threshold voltage Vtn in volts',
+    ariaVtP: 'Threshold voltage |Vtp| in volts',
+    ariaUcoxN: 'NMOS process parameter μnCox in μA/V²',
+    ariaUcoxP: 'PMOS process parameter μpCox in μA/V²',
     lblWl: 'Aspect Ratio W/L',
-    lblLam: 'Channel-Length Modulation λ (0 = Ideal Square Law)',
-    lamMin: '0.00 V⁻¹ (flat saturation)',
-    lamMax: '0.40 V⁻¹ (finite r_o)',
+    lblLam: 'CLM Factor λ',
+    lamMin: '0.00 (ideal)',
+    lamMax: '0.40 V⁻¹',
     chartTitleN: 'Output Characteristics: I<sub>D</sub> vs V<sub>DS</sub>',
     chartTitleP: 'Output Characteristics: I<sub>D</sub> vs V<sub>SD</sub>',
     chartHintN: 'Click or drag on the plot to sweep V<sub>DS</sub>',
@@ -670,10 +738,16 @@ const I18N = {
     lblVdsP: 'V<sub>SD</sub> (Fuente-Drenaje)',
     lblVtN: 'V<sub>tn</sub> (Umbral)',
     lblVtP: '|V<sub>tp</sub>| (Umbral)',
-    lblWl: 'Relación de aspecto W/L',
-    lblLam: 'Modulación de longitud de canal λ (0 = ley cuadrática ideal)',
-    lamMin: '0.00 V⁻¹ (saturación plana)',
-    lamMax: '0.40 V⁻¹ (r_o finita)',
+    lblUcoxN: 'μ<sub>n</sub>C<sub>ox</sub>',
+    lblUcoxP: 'μ<sub>p</sub>C<sub>ox</sub>',
+    ariaVtN: 'Voltaje de umbral Vtn en voltios',
+    ariaVtP: 'Voltaje de umbral |Vtp| en voltios',
+    ariaUcoxN: 'Parámetro de proceso NMOS μnCox en μA/V²',
+    ariaUcoxP: 'Parámetro de proceso PMOS μpCox en μA/V²',
+    lblWl: 'Relación W/L',
+    lblLam: 'Mod. de canal λ',
+    lamMin: '0.00 (ideal)',
+    lamMax: '0.40 V⁻¹',
     chartTitleN: 'Características de salida: I<sub>D</sub> vs. V<sub>DS</sub>',
     chartTitleP: 'Características de salida: I<sub>D</sub> vs. V<sub>SD</sub>',
     chartHintN: 'Haz clic o arrastra en la gráfica para barrer V<sub>DS</sub>',
@@ -733,6 +807,41 @@ function regionLabel(region) {
 }
 
 let mosType = 'NMOS';
+const PARAM_LIMITS = {
+  vt:   { min: 0.10, max: 0.90, decimals: 2 },
+  uCox: { min: 50,   max: 1500, decimals: 0 }
+};
+const DEFAULT_DEVICE_PARAMS = {
+  NMOS: { uCox: 700, vt: 0.30 },
+  PMOS: { uCox: 350, vt: 0.30 }
+};
+const deviceParams = {
+  NMOS: { ...DEFAULT_DEVICE_PARAMS.NMOS },
+  PMOS: { ...DEFAULT_DEVICE_PARAMS.PMOS }
+};
+
+function clampParam(key, val) {
+  const { min, max, decimals } = PARAM_LIMITS[key];
+  const clamped = Math.max(min, Math.min(max, val));
+  return Number(clamped.toFixed(decimals));
+}
+
+function syncDeviceControls(forceNumeric = true) {
+  const p = deviceParams[mosType];
+  const inVt = document.getElementById('in-vt');
+  const numVt = document.getElementById('num-vt');
+  const inUcox = document.getElementById('in-ucox');
+  const numUcox = document.getElementById('num-ucox');
+  inVt.value = p.vt.toFixed(2);
+  inUcox.value = String(Math.round(p.uCox));
+  if (forceNumeric || document.activeElement !== numVt) {
+    numVt.value = p.vt.toFixed(2);
+  }
+  if (forceNumeric || document.activeElement !== numUcox) {
+    numUcox.value = String(Math.round(p.uCox));
+  }
+}
+
 let plotBounds = null;
 const CHART_CSS_HEIGHT = 310; // Fixed logical CSS height — prevents HiDPI vertical growth bug!
 let animRunning = true;
@@ -766,13 +875,16 @@ function applyStaticLabels() {
   document.getElementById('lbl-vgs').innerHTML = isN ? t('lblVgsN') : t('lblVgsP');
   document.getElementById('lbl-vds').innerHTML = isN ? t('lblVdsN') : t('lblVdsP');
   document.getElementById('lbl-vt').innerHTML  = isN ? t('lblVtN') : t('lblVtP');
+  document.getElementById('lbl-ucox').innerHTML = isN ? t('lblUcoxN') : t('lblUcoxP');
+  document.getElementById('num-vt').setAttribute('aria-label', isN ? t('ariaVtN') : t('ariaVtP'));
+  document.getElementById('num-ucox').setAttribute('aria-label', isN ? t('ariaUcoxN') : t('ariaUcoxP'));
   document.getElementById('lbl-wl').textContent = t('lblWl');
   document.getElementById('lbl-lam').textContent = t('lblLam');
   document.getElementById('lam-min').textContent = t('lamMin');
   document.getElementById('lam-max').textContent = t('lamMax');
   document.getElementById('chart-title').innerHTML = isN ? t('chartTitleN') : t('chartTitleP');
   document.getElementById('chart-hint').innerHTML = isN ? t('chartHintN') : t('chartHintP');
-  document.getElementById('proc-lbl').textContent = isN ? 'μnCox = 700 μA/V²' : 'μpCox = 350 μA/V²';
+  document.getElementById('proc-lbl').textContent = `${isN ? 'μnCox' : 'μpCox'} = ${Math.round(deviceParams[mosType].uCox)} μA/V²`;
 
   document.querySelectorAll('[data-lang]').forEach(btn => {
     btn.setAttribute('aria-pressed', String(btn.dataset.lang === currentLang));
@@ -807,11 +919,12 @@ function toggleAnim() {
 
 function mosCurrent(vgs, vds, k, vt, lam) {
   const vov = vgs - vt;
-  if (vov <= 0 || vds <= 0) return { id: 0, region: 'cutoff', vov };
-  if (vds < vov) {
-    return { id: k * (vov * vds - 0.5 * vds * vds) * (1 + lam * vds), region: 'tri', vov };
+  if (vov <= 1e-9) return { id: 0, region: 'cutoff', vov };
+  const vd = Math.max(0, vds);
+  if (vd < vov - 1e-9) {
+    return { id: k * (vov * vd - 0.5 * vd * vd) * (1 + lam * vd), region: 'tri', vov };
   }
-  return { id: 0.5 * k * vov * vov * (1 + lam * vds), region: 'sat', vov };
+  return { id: 0.5 * k * vov * vov * (1 + lam * vd), region: 'sat', vov };
 }
 
 function fmtI(i) {
@@ -819,13 +932,15 @@ function fmtI(i) {
   if (a === 0) return '0.0 μA';
   if (a < 1e-6) return `${(i * 1e9).toFixed(1)} nA`;
   if (a < 1e-3) return `${(i * 1e6).toFixed(1)} μA`;
-  return `${(i * 1e3).toFixed(3)} mA`;
+  if (a < 1e-2) return `${(i * 1e3).toFixed(3)} mA`;
+  return `${(i * 1e3).toFixed(2)} mA`;
 }
 
 function setType(type) {
   mosType = type;
   document.getElementById('btn-nmos').classList.toggle('active', type === 'NMOS');
   document.getElementById('btn-pmos').classList.toggle('active', type === 'PMOS');
+  syncDeviceControls(true);
   applyStaticLabels();
   update();
 }
@@ -836,30 +951,61 @@ function applyPreset(vgs, vds) {
   update();
 }
 
+function applyRegionPreset(mode) {
+  const vt = deviceParams[mosType].vt;
+  const headroom = Math.max(0.05, 1.20 - vt);
+  const r2 = v => Math.max(0, Math.min(1.20, Math.round(v * 100) / 100));
+
+  if (mode === 'cutoff') {
+    const vgs = r2(Math.max(0, Math.min(vt - 0.10, vt * 0.67)));
+    applyPreset(vgs, 0.50);
+  } else if (mode === 'tri') {
+    const vov = r2(Math.min(0.45, headroom * 0.75));
+    const vgs = r2(vt + Math.max(0.06, vov));
+    const effVov = Math.max(0.04, vgs - vt);
+    const vds = r2(Math.max(0.02, Math.min(effVov - 0.02, effVov * 0.40)));
+    applyPreset(vgs, vds);
+  } else if (mode === 'pinch') {
+    const vov = r2(Math.min(0.40, headroom * 0.75));
+    const vgs = r2(vt + Math.max(0.05, vov));
+    const vds = r2(vgs - vt);
+    applyPreset(vgs, vds);
+  } else if (mode === 'sat') {
+    const vov = r2(Math.min(0.40, headroom * 0.65));
+    const vgs = r2(vt + Math.max(0.05, vov));
+    const effVov = vgs - vt;
+    const vds = r2(Math.min(1.15, Math.max(effVov + 0.35, 0.80)));
+    applyPreset(vgs, vds);
+  }
+}
+
 function resetDefaults() {
-  document.getElementById('in-vgs').value = 0.60;
-  document.getElementById('in-vds').value = 0.50;
-  document.getElementById('in-vt').value  = 0.30;
-  document.getElementById('in-wl').value  = 8;
-  document.getElementById('in-lam').value = 0.00;
+  deviceParams.NMOS = { ...DEFAULT_DEVICE_PARAMS.NMOS };
+  deviceParams.PMOS = { ...DEFAULT_DEVICE_PARAMS.PMOS };
+  document.getElementById('in-vgs').value = '0.60';
+  document.getElementById('in-vds').value = '0.50';
+  document.getElementById('in-wl').value  = '8';
+  document.getElementById('in-lam').value = '0.00';
+  syncDeviceControls(true);
   update();
 }
 
 function update() {
   const vgs = parseFloat(document.getElementById('in-vgs').value);
   const vds = parseFloat(document.getElementById('in-vds').value);
-  const vt  = parseFloat(document.getElementById('in-vt').value);
+  const vt  = deviceParams[mosType].vt;
+  const uCoxMicro = deviceParams[mosType].uCox;
   const wl  = parseFloat(document.getElementById('in-wl').value);
   const lam = parseFloat(document.getElementById('in-lam').value);
   const isN = mosType === 'NMOS';
-  const uCox = isN ? 700e-6 : 350e-6;
+  const uCox = uCoxMicro * 1e-6;
   const k = uCox * wl;
 
   document.getElementById('val-vgs').textContent = `${vgs.toFixed(2)} V`;
   document.getElementById('val-vds').textContent = `${vds.toFixed(2)} V`;
-  document.getElementById('val-vt').textContent  = `${vt.toFixed(2)} V`;
   document.getElementById('val-wl').textContent  = `${wl}`;
   document.getElementById('val-lam').textContent = `${lam.toFixed(2)} V⁻¹`;
+  document.getElementById('proc-lbl').textContent = `${isN ? 'μnCox' : 'μpCox'} = ${Math.round(uCoxMicro)} μA/V²`;
 
   const res = mosCurrent(vgs, vds, k, vt, lam);
   const vgd = vgs - vds; // V_GD (NMOS) or V_DG (PMOS)
@@ -875,7 +1021,7 @@ function update() {
   let roLabel = t('roOpen');
   let roSub = 'I_D = 0';
   if (res.region === 'tri') {
-    const gds = k * Math.max(0, res.vov - vds);
+    const gds = k * Math.max(0, res.vov - vds) * (1 + lam * vds) + lam * k * (res.vov * vds - 0.5 * vds * vds);
     const rds = gds > 1e-9 ? 1 / gds : Infinity;
     roLabel = isFinite(rds) ? (rds >= 1000 ? `${(rds / 1000).toFixed(2)} kΩ` : `${rds.toFixed(0)} Ω`) : '∞';
     roSub = t('roTriSub');
@@ -903,7 +1049,7 @@ function update() {
     <div class="kpi-card">
       <div class="kpi-label">${lGD}</div>
       <div class="kpi-value">${(vgd * 1000).toFixed(0)} mV</div>
-      <div class="kpi-sub">${res.vov <= 0 ? t('kpiOff') : (vgd > vt ? `&gt; ${lVt} (${t('kpiTri')})` : `≤ ${lVt} (${t('kpiPinch')})`)}</div>
+      <div class="kpi-sub">${res.vov <= 1e-9 ? t('kpiOff') : (vgd > vt + 1e-9 ? `&gt; ${lVt} (${t('kpiTri')})` : `≤ ${lVt} (${t('kpiPinch')})`)}</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">${t('kpiId')}</div>
@@ -942,7 +1088,7 @@ function update() {
     <div class="ref-card ${res.region === 'tri' ? 'active-tri' : ''}">
       <div class="ref-title"><span>${t('refTriTitle')}</span><span class="badge badge-tri">${t('refTriBadge')}</span></div>
       <div class="ref-cond">${sGS} &gt; ${sVt} ${t('andWord')} ${sDS} &lt; V_OV</div>
-      <div class="ref-eq">I_D = k'·(W/L)·(V_OV − ½${sDS})·${sDS}</div>
+      <div class="ref-eq">I_D = k'·(W/L)·(V_OV − ½${sDS})·${sDS}${lam > 0 ? '·(1+λ' + sDS + ')' : ''}</div>
     </div>
     <div class="ref-card ${res.region === 'sat' ? 'active-sat' : ''}">
       <div class="ref-title"><span>${t('refSatTitle')}</span><span class="badge badge-sat">${t('refSatBadge')}</span></div>
@@ -959,8 +1105,10 @@ function drawCrossSection(isN, vgs, vds, vt, region, id) {
   const hasFlow = region !== 'cutoff' && id > 1e-12;
 
   const maxD = 28;
-  const dSrc = Math.min(maxD, (vov / 0.9) * maxD);
-  const dDrn = region === 'sat' ? 0 : Math.min(maxD, (Math.max(0, vov - vds) / 0.9) * maxD);
+  const dSrc = region === 'cutoff' ? 0 : Math.max(2.5, Math.min(maxD, (vov / 0.9) * maxD));
+  const dDrn = region === 'sat' || region === 'cutoff'
+    ? 0
+    : Math.max(1.5, Math.min(maxD, (Math.max(0, vov - vds) / 0.9) * maxD));
   const pinchFrac = region === 'sat' ? Math.max(0.28, Math.min(1, vov / Math.max(vds, 0.001))) : 1;
   const pinchX = 155 + pinchFrac * 170;
 
@@ -971,7 +1119,7 @@ function drawCrossSection(isN, vgs, vds, vt, region, id) {
   const chStroke = isN ? '#0284c7' : '#db2777';
 
   let channelSVG = '';
-  if (region === 'cutoff' || dSrc <= 0.8) {
+  if (region === 'cutoff') {
     channelSVG = `<text x="240" y="171" text-anchor="middle" font-size="11.5" font-weight="600" fill="#64748b">${t('svgNoChannel')} (${isN ? 'V_GS ≤ V_tn' : 'V_SG ≤ |V_tp|'}) — I_D = 0</text>`;
   } else if (region === 'tri') {
     channelSVG = `
@@ -1210,8 +1358,8 @@ function drawIVChart(isN, vgs, vds, vt, k, lam, res) {
   const pw = w - pad.l - pad.r;
   const ph = h - pad.t - pad.b;
   const xMax = 1.2;
-  const maxVov = Math.max(0.5, 1.2 - vt);
-  const yMax = Math.max(0.5 * k * maxVov * maxVov * (1 + lam * xMax) * 1.12, 1e-4);
+  const maxVov = Math.max(0.25, 1.2 - vt);
+  const yMax = Math.max(0.5 * k * maxVov * maxVov * (1 + lam * xMax) * 1.12, 1e-6);
 
   plotBounds = { pad, pw, ph, xMax, yMax };
 
@@ -1259,7 +1407,13 @@ function drawIVChart(isN, vgs, vds, vt, k, lam, res) {
     const y = (j / 4) * yMax;
     ctx.beginPath(); ctx.moveTo(pad.l, yPx(y)); ctx.lineTo(pad.l + pw, yPx(y)); ctx.stroke();
     ctx.fillStyle = '#64748b'; ctx.font = '11px JetBrains Mono, monospace'; ctx.textAlign = 'right';
-    ctx.fillText((y * 1e3).toFixed(2) + 'mA', pad.l - 7, yPx(y) + 4);
+    let yLbl;
+    if (yMax < 1e-3) {
+      yLbl = yMax < 1e-4 ? `${(y * 1e6).toFixed(1)}μA` : `${Math.round(y * 1e6)}μA`;
+    } else {
+      yLbl = yMax >= 10e-3 ? `${(y * 1e3).toFixed(1)}mA` : `${(y * 1e3).toFixed(2)}mA`;
+    }
+    ctx.fillText(yLbl, pad.l - 7, yPx(y) + 4);
   }
 
   // Boundary parabola dashed line
@@ -1279,8 +1433,12 @@ function drawIVChart(isN, vgs, vds, vt, k, lam, res) {
   ctx.stroke();
   ctx.restore();
 
-  // Family of background V_GS curves
-  const steps = [vt + 0.2, vt + 0.4, vt + 0.6, vt + 0.8].filter(v => v <= 1.25);
+  // Family of background V_GS curves (adapts cleanly across V_th in 0.10..0.90 V)
+  const availOv = Math.max(0, 1.2 - vt);
+  const ovSteps = availOv >= 0.60
+    ? [0.2, 0.4, 0.6, 0.8]
+    : (availOv >= 0.36 ? [0.1, 0.2, 0.3, 0.4, 0.5] : [0.08, 0.16, 0.24, 0.30]);
+  const steps = ovSteps.map(ov => vt + ov).filter(v => v <= 1.201);
   steps.forEach(vg => {
     ctx.strokeStyle = '#cbd5e1';
     ctx.lineWidth = 1.3;
@@ -1376,9 +1534,57 @@ document.querySelectorAll('[data-lang]').forEach(btn => {
 });
 
 // Wire sliders
-['in-vgs', 'in-vds', 'in-vt', 'in-wl', 'in-lam'].forEach(id => {
+['in-vgs', 'in-vds', 'in-wl', 'in-lam'].forEach(id => {
   document.getElementById(id).addEventListener('input', update);
 });
+
+// Wire paired slider + numeric input controls for per-device V_th and μ·C_ox
+function attachDeviceParamControl(paramKey, sliderId, numId) {
+  const slider = document.getElementById(sliderId);
+  const num = document.getElementById(numId);
+  const { min, max, decimals } = PARAM_LIMITS[paramKey];
+
+  slider.addEventListener('input', () => {
+    const val = clampParam(paramKey, parseFloat(slider.value));
+    deviceParams[mosType][paramKey] = val;
+    num.value = val.toFixed(decimals);
+    update();
+  });
+
+  num.addEventListener('input', () => {
+    const raw = parseFloat(num.value);
+    if (!Number.isFinite(raw)) return;
+    if (raw >= min && raw <= max) {
+      const val = clampParam(paramKey, raw);
+      deviceParams[mosType][paramKey] = val;
+      slider.value = val.toFixed(decimals);
+      update();
+    }
+  });
+
+  const commitNum = () => {
+    const raw = parseFloat(num.value);
+    const val = Number.isFinite(raw)
+      ? clampParam(paramKey, raw)
+      : deviceParams[mosType][paramKey];
+    deviceParams[mosType][paramKey] = val;
+    slider.value = val.toFixed(decimals);
+    num.value = val.toFixed(decimals);
+    update();
+  };
+
+  num.addEventListener('change', commitNum);
+  num.addEventListener('blur', commitNum);
+  num.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      commitNum();
+      num.blur();
+    }
+  });
+}
+
+attachDeviceParamControl('vt', 'in-vt', 'num-vt');
+attachDeviceParamControl('uCox', 'in-ucox', 'num-ucox');
 
 // Click/drag directly on plot to sweep V_DS / V_SD
 (function attachScrub() {
@@ -1409,6 +1615,7 @@ try {
 } catch (e) {}
 const requestedLang = new URLSearchParams(location.search).get('lang');
 if (requestedLang === 'es' || requestedLang === 'en') initialLang = requestedLang;
+syncDeviceControls(true);
 setLang(initialLang);
 requestAnimationFrame(animTick);
 </script>
