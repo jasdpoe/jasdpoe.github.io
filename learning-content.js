@@ -75,6 +75,25 @@ const LEARNING_TRACKS = {
           summary: 'Explore cut-off, triode, and saturation for NMOS and PMOS in real time: watch the inversion channel form, pinch off, and trace the output curve (ID vs. VDS).',
           cta: 'Open the explorer'
         }
+      },
+      {
+        number: '002',
+        href: 'mosfet_small_signal.html',
+        datetime: '2026-12',
+        es: {
+          date: 'dic 2026',
+          kind: 'Explorador interactivo · Híbrido-π',
+          title: 'MOSFET: Operación en pequeña señal',
+          summary: 'Explora el circuito equivalente de pequeña señal (gm, gds, ro y ganancia intrínseca) actualizado en tiempo real mientras navegas la curva ID–VDS en corte, triodo y saturación.',
+          cta: 'Abrir el explorador'
+        },
+        en: {
+          date: 'Dec 2026',
+          kind: 'Interactive explorer · Hybrid-π',
+          title: 'MOSFET: Small-Signal Operation',
+          summary: 'Explore the hybrid-π small-signal model (gm, gds, ro, and intrinsic gain) updating in real time as you sweep across cut-off, triode, and saturation on the ID–VDS plot.',
+          cta: 'Open the explorer'
+        }
       }
     ]
   },

@@ -499,6 +499,8 @@
         <a class="brand-link" href="index.html" data-language-link>Jhoan Salinas</a>
         <span class="sep" aria-hidden="true">/</span>
         <a href="analog-design-basics.html" data-language-link id="nav-back">← Back to Analog Design Basics</a>
+        <span class="sep" aria-hidden="true">·</span>
+        <a href="mosfet_small_signal.html" data-language-link id="nav-ss">Small-Signal Operation →</a>
       </div>
       <div class="lang-switch" role="group" aria-label="Idioma / Language">
         <button type="button" data-lang="es" aria-pressed="false">ES</button>
@@ -638,6 +640,7 @@ const I18N = {
     metaDesc: 'Interactive MOSFET operating regions explorer (Cut-off, Triode, Saturation) for NMOS and PMOS.',
     navAria: 'Site navigation',
     navBack: '← Back to Analog Design Basics',
+    navSs: 'Small-Signal Operation →',
     kicker: 'MOSFET DC Operation · Interactive Explorer',
     title: 'MOSFET Operating Regions: Cut-off, Triode & Saturation',
     subtitle: 'Adjust the gate drive and drain-source voltage—or drag directly on the I<sub>D</sub>–V<sub>DS</sub> plot—to watch the inversion channel form, taper, and pinch off in real time.',
@@ -717,6 +720,7 @@ const I18N = {
     metaDesc: 'Explorador interactivo de las regiones de operación del MOSFET (corte, triodo y saturación) para NMOS y PMOS.',
     navAria: 'Navegación del sitio',
     navBack: '← Volver a Fundamentos de diseño analógico',
+    navSs: 'Pequeña señal →',
     kicker: 'Operación DC del MOSFET · Explorador interactivo',
     title: 'Regiones de operación del MOSFET: Corte, Triodo y Saturación',
     subtitle: 'Ajusta el voltaje de compuerta y drenaje-fuente — o arrastra directamente sobre la curva I<sub>D</sub>–V<sub>DS</sub> — para ver cómo se forma, se estrecha y se estrangula (pinch-off) el canal en tiempo real.',
@@ -858,6 +862,7 @@ function applyStaticLabels() {
 
   document.getElementById('site-bar').setAttribute('aria-label', t('navAria'));
   document.getElementById('nav-back').textContent = t('navBack');
+  document.getElementById('nav-ss').textContent = t('navSs');
   document.getElementById('ui-kicker').textContent = t('kicker');
   document.getElementById('ui-title').textContent = t('title');
   document.getElementById('ui-subtitle').innerHTML = t('subtitle');

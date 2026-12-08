@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Interactive MOSFET small-signal model explorer (gm, gds, ro, intrinsic gain) linked to the ID–VDS operating plot for NMOS and PMOS." />
+  <title>MOSFET: Small-Signal Operation — Interactive Explorer (NMOS &amp; PMOS)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --accent-dark: #0369a1;
+
+      --gm: #0284c7;
+      --gm-bg: #e0f2fe;
+      --gm-border: #7dd3fc;
+
+      --gds: #7c3aed;
+      --gds-bg: #f3e8ff;
+      --gds-border: #c4b5fd;
+
+      --cutoff: #64748b;
+      --cutoff-bg: #f1f5f9;
+      --cutoff-border: #cbd5e1;
+
+      --sat: #059669;
+      --sat-bg: #d1fae5;
+      --sat-border: #6ee7b7;
+
+      --tri: #d97706;
+      --tri-bg: #fef3c7;
+      --tri-border: #fcd34d;
+
+      --radius: 14px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 6px 18px rgba(15, 23, 42, 0.05);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      padding: 24px 18px 48px;
+    }
+
+    .app {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    /* Site navigation bar */
+    .site-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding: 0 4px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+    .site-bar-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .site-bar a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.15s ease;
+    }
+    .site-bar a:hover {
+      color: var(--text);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+    .site-bar .brand-link {
+      font-weight: 700;
+      color: var(--text);
+    }
+    .site-bar .sep {
+      color: var(--border-strong);
+      user-select: none;
+    }
+    .lang-switch {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .lang-switch button {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 4px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .lang-switch button[aria-pressed="true"] {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px 28px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-bottom: 18px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .kicker {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    h1 {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: clamp(1.55rem, 2.8vw, 2.05rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.18;
+      color: var(--text);
+    }
+    .subtitle {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-top: 5px;
+      max-width: 720px;
+    }
+
+    /* Toggle & Buttons */
+    .toggle-group {
+      display: inline-flex;
+      background: var(--surface-alt);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .toggle-btn {
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 7px 18px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .toggle-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .preset-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-light);
+      margin-right: 4px;
+    }
+    .btn {
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .btn:hover {
+      border-color: var(--accent);
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+    }
+
+    /* Main Grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1.08fr;
+      gap: 22px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .card { padding: 18px; }
+    }
+
+    /* Schematic & Chart Boxes */
+    .viz-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .viz-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .viz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+    .viz-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .sym {
+      text-transform: none;
+    }
+    .chart-wrap {
+      width: 100%;
+      height: 310px;
+      position: relative;
+    }
+    .chart-wrap canvas {
+      width: 100%;
+      height: 310px;
+      display: block;
+      cursor: crosshair;
+    }
+    .chart-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .chart-legend {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.72rem;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-muted);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .legend-swatch {
+      width: 14px;
+      height: 2.5px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .chart-hint {
+      font-size: 0.74rem;
+      color: var(--text-light);
+      text-align: right;
+    }
+
+    /* Controls */
+    .controls-panel {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 520px) {
+      .controls-grid { grid-template-columns: 1fr; }
+    }
+    .control-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+    .control-item.highlight {
+      border-color: #bae6fd;
+      background: #f0f9ff;
+    }
+    .control-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 6px;
+    }
+    .control-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .control-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+      padding: 1px 7px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+    .control-input-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: var(--accent-soft);
+      border: 1px solid #bae6fd;
+      border-radius: 6px;
+      padding: 1px 6px 1px 4px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+    .control-input-wrap:focus-within {
+      background: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.18);
+    }
+    .control-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent-dark);
+      background: transparent;
+      border: none;
+      outline: none;
+      text-align: right;
+      width: 3.4em;
+      padding: 0;
+      -moz-appearance: textfield;
+    }
+    .control-num.wide {
+      width: 4.1em;
+    }
+    .control-num::-webkit-outer-spin-button,
+    .control-num::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .control-unit {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--accent-dark);
+      opacity: 0.85;
+      user-select: none;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 5px;
+    }
+    .range-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.69rem;
+      color: var(--text-light);
+      font-family: 'JetBrains Mono', monospace;
+      margin-top: 2px;
+    }
+
+    /* Badges & KPIs */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .badge-cutoff { background: var(--cutoff-bg); color: var(--cutoff); border: 1px solid var(--cutoff-border); }
+    .dot-cutoff { background: #94a3b8; }
+    .badge-sat { background: var(--sat-bg); color: var(--sat); border: 1px solid var(--sat-border); }
+    .dot-sat { background: #10b981; }
+    .badge-tri { background: var(--tri-bg); color: var(--tri); border: 1px solid var(--tri-border); }
+    .dot-tri { background: #f59e0b; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 600px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .kpi-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+    .kpi-card.gm-accent {
+      border-color: var(--gm-border);
+      background: #f0f9ff;
+    }
+    .kpi-card.gds-accent {
+      border-color: var(--gds-border);
+      background: #faf5ff;
+    }
+    .kpi-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-light);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .kpi-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+    }
+    .kpi-sub {
+      font-size: 0.71rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-family: 'JetBrains Mono', monospace;
+      white-space: nowrap;
+    }
+
+    .eq-box {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 11px 14px;
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* Reference Cheat Sheet */
+    .ref-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+    @media (max-width: 760px) {
+      .ref-grid { grid-template-columns: 1fr; }
+    }
+    .ref-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: #fff;
+      transition: all 0.18s ease;
+    }
+    .ref-card.active-cutoff { border-color: var(--cutoff-border); background: var(--cutoff-bg); box-shadow: 0 0 0 2px rgba(100,116,139,0.14); }
+    .ref-card.active-tri    { border-color: var(--tri-border);    background: #fffbeb;          box-shadow: 0 0 0 2px rgba(245,158,11,0.18); }
+    .ref-card.active-sat    { border-color: var(--sat-border);    background: #ecfdf5;          box-shadow: 0 0 0 2px rgba(16,185,129,0.18); }
+    .ref-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+    .ref-cond {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .ref-eq {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.77rem;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <nav class="site-bar" id="site-bar" aria-label="Site navigation">
+      <div class="site-bar-links">
+        <a class="brand-link" href="index.html" data-language-link>Jhoan Salinas</a>
+        <span class="sep" aria-hidden="true">/</span>
+        <a href="analog-design-basics.html" data-language-link id="nav-back">← Back to Analog Design Basics</a>
+        <span class="sep" aria-hidden="true">·</span>
+        <a href="mosfet_regions.html" data-language-link id="nav-dc">DC Operating Regions →</a>
+      </div>
+      <div class="lang-switch" role="group" aria-label="Idioma / Language">
+        <button type="button" data-lang="es" aria-pressed="false">ES</button>
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      </div>
+    </nav>
+
+    <section class="card">
+      <div class="header">
+        <div>
+          <div class="kicker" id="ui-kicker">MOSFET Small-Signal Operation · Interactive Explorer</div>
+          <h1 id="ui-title">MOSFET: Small-Signal Operation (g<sub>m</sub> &amp; g<sub>ds</sub>)</h1>
+          <p class="subtitle" id="ui-subtitle">
+            Sweep the bias point across the I<sub>D</sub>–V<sub>DS</sub> characteristics to watch the hybrid-π small-signal equivalent circuit—g<sub>m</sub>, g<sub>ds</sub> (r<sub>o</sub>), and intrinsic gain—update in real time.
+          </p>
+        </div>
+        <div class="toggle-group" id="type-group" role="group" aria-label="Transistor Type">
+          <button class="toggle-btn active" id="btn-nmos" onclick="setType('NMOS')">NMOS</button>
+          <button class="toggle-btn" id="btn-pmos" onclick="setType('PMOS')">PMOS</button>
+        </div>
+      </div>
+
+      <div class="preset-row">
+        <span class="preset-label" id="ui-preset-lbl">Bias point:</span>
+        <button class="btn" id="pre-cutoff" onclick="applyRegionPreset('cutoff')">Cut-off (Open)</button>
+        <button class="btn" id="pre-tri" onclick="applyRegionPreset('tri')">Triode (Resistor)</button>
+        <button class="btn" id="pre-pinch" onclick="applyRegionPreset('pinch')">Pinch-Off (V_DS = V_OV)</button>
+        <button class="btn" id="pre-sat" onclick="applyRegionPreset('sat')">Saturation (Amplifier)</button>
+        <button class="btn" id="pre-reset" onclick="resetDefaults()">Reset</button>
+      </div>
+
+      <div class="grid-2">
+        <!-- Left: Small-Signal Hybrid-Pi Equivalent Circuit + Controls -->
+        <div>
+          <div class="viz-box">
+            <div class="viz-header">
+              <span class="viz-title" id="ui-ss-title">Small-Signal Hybrid-π Equivalent Circuit</span>
+              <span id="live-badge"></span>
+            </div>
+            <svg id="ss-svg" viewBox="0 0 480 268" aria-label="MOSFET small-signal hybrid-pi equivalent circuit with live gm and gds indicators"></svg>
+          </div>
+
+          <div class="controls-panel">
+            <div class="controls-grid">
+              <div class="control-item highlight">
+                <div class="control-top">
+                  <span class="control-label" id="lbl-vgs">V<sub>GS</sub> (Gate Bias)</span>
+                  <span class="control-val" id="val-vgs">0.60 V</span>
+                </div>
+                <input type="range" id="in-vgs" min="0" max="1.2" step="0.01" value="0.60" />
+                <div class="range-meta"><span>0.0 V</span><span>1.2 V</span></div>
+              </div>
+
+              <div class="control-item highlight">
+                <div class="control-top">
+                  <span class="control-label" id="lbl-vds">V<sub>DS</sub> (Drain-Source)</span>
+                  <span class="control-val" id="val-vds">0.60 V</span>
+                </div>
+                <input type="range" id="in-vds" min="0" max="1.2" step="0.01" value="0.60" />
+                <div class="range-meta"><span>0.0 V</span><span>1.2 V</span></div>
+              </div>
+
+              <div class="control-item">
+                <div class="control-top">
+                  <span class="control-label" id="lbl-vt">V<sub>tn</sub> (Threshold)</span>
+                  <label class="control-input-wrap">
+                    <input type="number" class="control-num" id="num-vt" min="0.10" max="0.90" step="0.01" value="0.30" aria-label="Threshold voltage Vtn in volts" />
+                    <span class="control-unit">V</span>
+                  </label>
+                </div>
+                <input type="range" id="in-vt" min="0.10" max="0.90" step="0.01" value="0.30" />
+                <div class="range-meta"><span>0.10 V</span><span>0.90 V</span></div>
+              </div>
+
+              <div class="control-item">
+                <div class="control-top">
+                  <span class="control-label" id="lbl-ucox">μ<sub>n</sub>C<sub>ox</sub></span>
+                  <label class="control-input-wrap">
+                    <input type="number" class="control-num wide" id="num-ucox" min="50" max="1500" step="1" value="700" aria-label="NMOS process parameter μnCox in μA/V²" />
+                    <span class="control-unit">μA/V²</span>
+                  </label>
+                </div>
+                <input type="range" id="in-ucox" min="50" max="1500" step="10" value="700" />
+                <div class="range-meta"><span>50 μA/V²</span><span>1500 μA/V²</span></div>
+              </div>
+
+              <div class="control-item">
+                <div class="control-top">
+                  <span class="control-label" id="lbl-wl">Aspect Ratio W/L</span>
+                  <span class="control-val" id="val-wl">8</span>
+                </div>
+                <input type="range" id="in-wl" min="1" max="32" step="1" value="8" />
+                <div class="range-meta"><span>1</span><span>32</span></div>
+              </div>
+
+              <div class="control-item">
+                <div class="control-top">
+                  <span class="control-label" id="lbl-lam">CLM Factor λ</span>
+                  <span class="control-val" id="val-lam">0.10 V⁻¹</span>
+                </div>
+                <input type="range" id="in-lam" min="0" max="0.40" step="0.01" value="0.10" />
+                <div class="range-meta"><span id="lam-min">0.00 (ideal)</span><span id="lam-max">0.40 V⁻¹</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: I_D vs V_DS Operating Plot (with g_ds tangent & g_m spacing) + KPIs + Equations -->
+        <div>
+          <div class="viz-box">
+            <div class="viz-header">
+              <span class="viz-title" id="chart-title">Operating Point: I<sub>D</sub> vs V<sub>DS</sub></span>
+              <span style="font-size:0.75rem; color:var(--text-light); font-family:'JetBrains Mono',monospace;" id="proc-lbl">μnCox = 700 μA/V²</span>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="iv-canvas"></canvas>
+            </div>
+            <div class="chart-footer">
+              <div class="chart-legend" id="chart-legend">
+                <span class="legend-item"><span class="legend-swatch" style="background:#7c3aed;"></span><span id="leg-gds">g_ds = ∂I_D/∂V_DS</span></span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#0284c7;"></span><span id="leg-gm">g_m = ∂I_D/∂V_GS</span></span>
+              </div>
+              <div class="chart-hint" id="chart-hint">Click or drag on the plot to sweep V<sub>DS</sub></div>
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="kpis"></div>
+          <div class="eq-box" id="eq-box"></div>
+        </div>
+      </div>
+
+      <!-- Dynamic Highlighted Small-Signal Reference Cards -->
+      <div class="ref-grid" id="ref-grid"></div>
+    </section>
+  </div>
+
+<script>
+const I18N = {
+  en: {
+    pageTitle: 'MOSFET: Small-Signal Operation — Interactive Explorer (NMOS & PMOS)',
+    metaDesc: 'Interactive MOSFET small-signal model explorer (gm, gds, ro, intrinsic gain) linked to the ID–VDS operating plot for NMOS and PMOS.',
+    navAria: 'Site navigation',
+    navBack: '← Back to Analog Design Basics',
+    navDc: 'DC Operating Regions →',
+    kicker: 'MOSFET Small-Signal Operation · Interactive Explorer',
+    title: 'MOSFET: Small-Signal Operation (g<sub>m</sub> &amp; g<sub>ds</sub>)',
+    subtitle: 'Sweep the bias point across the I<sub>D</sub>–V<sub>DS</sub> characteristics to watch the hybrid-π small-signal equivalent circuit—g<sub>m</sub>, g<sub>ds</sub> (r<sub>o</sub>), and intrinsic gain—update in real time.',
+    typeAria: 'Transistor Type',
+    presetLbl: 'Bias point:',
+    preCutoff: 'Cut-off (Open)',
+    preTri: 'Triode (Resistor)',
+    prePinch: 'Pinch-Off (V_DS = V_OV)',
+    prePinchP: 'Pinch-Off (V_SD = V_OV)',
+    preSat: 'Saturation (Amplifier)',
+    preReset: 'Reset',
+    ssTitle: 'Small-Signal Hybrid-<span class="sym">π</span> Equivalent Circuit',
+    ssAria: 'MOSFET small-signal hybrid-pi equivalent circuit with live gm and gds indicators',
+    lblVgsN: 'V<sub>GS</sub> (Gate Bias)',
+    lblVgsP: 'V<sub>SG</sub> (Gate Bias)',
+    lblVdsN: 'V<sub>DS</sub> (Drain-Source)',
+    lblVdsP: 'V<sub>SD</sub> (Source-Drain)',
+    lblVtN: 'V<sub>tn</sub> (Threshold)',
+    lblVtP: '|V<sub>tp</sub>| (Threshold)',
+    lblUcoxN: 'μ<sub>n</sub>C<sub>ox</sub>',
+    lblUcoxP: 'μ<sub>p</sub>C<sub>ox</sub>',
+    ariaVtN: 'Threshold voltage Vtn in volts',
+    ariaVtP: 'Threshold voltage |Vtp| in volts',
+    ariaUcoxN: 'NMOS process parameter μnCox in μA/V²',
+    ariaUcoxP: 'PMOS process parameter μpCox in μA/V²',
+    lblWl: 'Aspect Ratio W/L',
+    lblLam: 'CLM Factor λ',
+    lamMin: '0.00 (ideal)',
+    lamMax: '0.40 V⁻¹',
+    chartTitleN: 'Operating Point: I<sub>D</sub> vs V<sub>DS</sub>',
+    chartTitleP: 'Operating Point: I<sub>D</sub> vs V<sub>SD</sub>',
+    chartHintN: 'Drag on plot to sweep V<sub>DS</sub>',
+    chartHintP: 'Drag on plot to sweep V<sub>SD</sub>',
+    legGdsN: 'g_ds = ∂I_D/∂V_DS',
+    legGdsP: 'g_ds = ∂I_D/∂V_SD',
+    legGmN: 'g_m = ∂I_D/∂V_GS',
+    legGmP: 'g_m = ∂I_D/∂V_SG',
+    regCutoff: 'Cut-off',
+    regTri: 'Triode',
+    regSat: 'Saturation',
+    kpiGm: 'Transconductance <span class="sym">g<sub>m</sub></span>',
+    kpiGds: 'Conductance <span class="sym">g<sub>ds</sub></span>',
+    kpiAv: 'Intrinsic Gain <span class="sym">g<sub>m</sub>/g<sub>ds</sub></span>',
+    kpiGmId: 'Efficiency <span class="sym">g<sub>m</sub>/I<sub>D</sub></span>',
+    openCkt: 'Open',
+    idealLam: '∞ (λ = 0)',
+    offLabel: 'OFF',
+    svgOpen: 'OPEN',
+    svgCutoffMsg: 'Open circuit between D and S (g_m = 0, g_ds = 0, r_o = ∞)',
+    svgTriZeroMsg: 'Pure voltage-controlled resistor at V_DS = 0 (g_m = 0, r_ds = 1/g_ds)',
+    svgTriZeroMsgP: 'Pure voltage-controlled resistor at V_SD = 0 (g_m = 0, r_ds = 1/g_ds)',
+    svgTriMsg: 'Resistor-dominated channel (large g_ds, small r_ds → low gain)',
+    svgSatIdealMsg: 'Ideal transconductor (λ = 0 → g_ds = 0, r_o = ∞, A_v0 = ∞)',
+    svgSatMsg: 'Active amplifier region (g_m dominates, small g_ds → high A_v0)',
+    svgGateOpen: 'i_g = 0 (open)',
+    eqCutoffNote: 'No channel: small-signal model reduces to an open circuit (g_m = 0, g_ds = 0)',
+    refCutoffTitle: 'Cut-off (Open Circuit)',
+    refCutoffBadge: 'OFF',
+    refCutoffEq1: 'g_m = 0,  g_ds = 0 (r_o = ∞)',
+    refCutoffEq2: 'No small-signal coupling G → D',
+    refTriTitle: 'Triode (Resistor)',
+    refTriBadge: 'Low r_ds',
+    refSatTitle: 'Saturation (Amplifier)',
+    refSatBadge: 'High A_v0',
+    andWord: 'and',
+    plotTri: 'TRIODE',
+    plotSatN: 'SATURATION (V_DS ≥ V_OV)',
+    plotSatP: 'SATURATION (V_SD ≥ V_OV)',
+    plotAxisN: 'Drain-Source Voltage V_DS (V)',
+    plotAxisP: 'Source-Drain Voltage V_SD (V)',
+    slopeLbl: 'slope g_ds'
+  },
+  es: {
+    pageTitle: 'MOSFET: Operación en pequeña señal — Explorador interactivo (NMOS y PMOS)',
+    metaDesc: 'Explorador interactivo del modelo de pequeña señal del MOSFET (gm, gds, ro, ganancia intrínseca) vinculado a la curva ID–VDS para NMOS y PMOS.',
+    navAria: 'Navegación del sitio',
+    navBack: '← Volver a Fundamentos de diseño analógico',
+    navDc: 'Regiones DC →',
+    kicker: 'Operación en pequeña señal del MOSFET · Explorador interactivo',
+    title: 'MOSFET: Operación en pequeña señal (g<sub>m</sub> y g<sub>ds</sub>)',
+    subtitle: 'Desplaza el punto de polarización sobre las curvas I<sub>D</sub>–V<sub>DS</sub> para ver cómo se actualizan en tiempo real g<sub>m</sub>, g<sub>ds</sub> (r<sub>o</sub>) y el circuito equivalente híbrido-π.',
+    typeAria: 'Tipo de transistor',
+    presetLbl: 'Punto Q:',
+    preCutoff: 'Corte (Abierto)',
+    preTri: 'Triodo (Resistor)',
+    prePinch: 'Pinch-off (V_DS = V_OV)',
+    prePinchP: 'Pinch-off (V_SD = V_OV)',
+    preSat: 'Saturación (Amplificador)',
+    preReset: 'Reiniciar',
+    ssTitle: 'Circuito equivalente de pequeña señal (híbrido-<span class="sym">π</span>)',
+    ssAria: 'Circuito equivalente de pequeña señal híbrido-pi del MOSFET con indicadores en vivo de gm y gds',
+    lblVgsN: 'V<sub>GS</sub> (Compuerta)',
+    lblVgsP: 'V<sub>SG</sub> (Compuerta)',
+    lblVdsN: 'V<sub>DS</sub> (Drenaje-Fuente)',
+    lblVdsP: 'V<sub>SD</sub> (Fuente-Drenaje)',
+    lblVtN: 'V<sub>tn</sub> (Umbral)',
+    lblVtP: '|V<sub>tp</sub>| (Umbral)',
+    lblUcoxN: 'μ<sub>n</sub>C<sub>ox</sub>',
+    lblUcoxP: 'μ<sub>p</sub>C<sub>ox</sub>',
+    ariaVtN: 'Voltaje de umbral Vtn en voltios',
+    ariaVtP: 'Voltaje de umbral |Vtp| en voltios',
+    ariaUcoxN: 'Parámetro de proceso NMOS μnCox en μA/V²',
+    ariaUcoxP: 'Parámetro de proceso PMOS μpCox en μA/V²',
+    lblWl: 'Relación W/L',
+    lblLam: 'Mod. de canal λ',
+    lamMin: '0.00 (ideal)',
+    lamMax: '0.40 V⁻¹',
+    chartTitleN: 'Punto de operación: I<sub>D</sub> vs. V<sub>DS</sub>',
+    chartTitleP: 'Punto de operación: I<sub>D</sub> vs. V<sub>SD</sub>',
+    chartHintN: 'Arrastra para barrer V<sub>DS</sub>',
+    chartHintP: 'Arrastra para barrer V<sub>SD</sub>',
+    legGdsN: 'g_ds = ∂I_D/∂V_DS',
+    legGdsP: 'g_ds = ∂I_D/∂V_SD',
+    legGmN: 'g_m = ∂I_D/∂V_GS',
+    legGmP: 'g_m = ∂I_D/∂V_SG',
+    regCutoff: 'Corte',
+    regTri: 'Triodo',
+    regSat: 'Saturación',
+    kpiGm: 'Transconductancia <span class="sym">g<sub>m</sub></span>',
+    kpiGds: 'Conductancia <span class="sym">g<sub>ds</sub></span>',
+    kpiAv: 'Ganancia <span class="sym">g<sub>m</sub>/g<sub>ds</sub></span>',
+    kpiGmId: 'Eficiencia <span class="sym">g<sub>m</sub>/I<sub>D</sub></span>',
+    openCkt: 'Abierto',
+    idealLam: '∞ (λ = 0)',
+    offLabel: 'OFF',
+    svgOpen: 'ABIERTO',
+    svgCutoffMsg: 'Circuito abierto entre D y S (g_m = 0, g_ds = 0, r_o = ∞)',
+    svgTriZeroMsg: 'Resistor controlado por voltaje en V_DS = 0 (g_m = 0, r_ds = 1/g_ds)',
+    svgTriZeroMsgP: 'Resistor controlado por voltaje en V_SD = 0 (g_m = 0, r_ds = 1/g_ds)',
+    svgTriMsg: 'Canal dominado por resistencia (g_ds grande, r_ds baja → poca ganancia)',
+    svgSatIdealMsg: 'Transconductor ideal (λ = 0 → g_ds = 0, r_o = ∞, A_v0 = ∞)',
+    svgSatMsg: 'Región de amplificación (domina g_m, g_ds pequeña → A_v0 alta)',
+    svgGateOpen: 'i_g = 0 (abierto)',
+    eqCutoffNote: 'Sin canal: el modelo de pequeña señal es un circuito abierto (g_m = 0, g_ds = 0)',
+    refCutoffTitle: 'Corte (Circuito abierto)',
+    refCutoffBadge: 'OFF',
+    refCutoffEq1: 'g_m = 0,  g_ds = 0 (r_o = ∞)',
+    refCutoffEq2: 'Sin acoplamiento en pequeña señal G → D',
+    refTriTitle: 'Triodo (Resistor)',
+    refTriBadge: 'r_ds baja',
+    refSatTitle: 'Saturación (Amplificador)',
+    refSatBadge: 'A_v0 alta',
+    andWord: 'y',
+    plotTri: 'TRIODO',
+    plotSatN: 'SATURACIÓN (V_DS ≥ V_OV)',
+    plotSatP: 'SATURACIÓN (V_SD ≥ V_OV)',
+    plotAxisN: 'Voltaje drenaje-fuente V_DS (V)',
+    plotAxisP: 'Voltaje fuente-drenaje V_SD (V)',
+    slopeLbl: 'pend. g_ds'
+  }
+};
+
+let currentLang = 'en';
+function t(key) { return (I18N[currentLang] || I18N.en)[key]; }
+
+const COLORS = {
+  cutoff: { fg: '#475569', bg: '#f1f5f9', border: '#94a3b8' },
+  tri:    { fg: '#d97706', bg: '#fef3c7', border: '#f59e0b' },
+  sat:    { fg: '#059669', bg: '#d1fae5', border: '#10b981' }
+};
+
+function regionLabel(region) {
+  return region === 'cutoff' ? t('regCutoff') : (region === 'tri' ? t('regTri') : t('regSat'));
+}
+
+let mosType = 'NMOS';
+const PARAM_LIMITS = {
+  vt:   { min: 0.10, max: 0.90, decimals: 2 },
+  uCox: { min: 50,   max: 1500, decimals: 0 }
+};
+const DEFAULT_DEVICE_PARAMS = {
+  NMOS: { uCox: 700, vt: 0.30 },
+  PMOS: { uCox: 350, vt: 0.30 }
+};
+const deviceParams = {
+  NMOS: { ...DEFAULT_DEVICE_PARAMS.NMOS },
+  PMOS: { ...DEFAULT_DEVICE_PARAMS.PMOS }
+};
+
+let plotBounds = null;
+const CHART_CSS_HEIGHT = 310;
+
+function clampParam(key, val) {
+  const { min, max, decimals } = PARAM_LIMITS[key];
+  const clamped = Math.max(min, Math.min(max, val));
+  return Number(clamped.toFixed(decimals));
+}
+
+function syncDeviceControls(forceNumeric = true) {
+  const p = deviceParams[mosType];
+  const inVt = document.getElementById('in-vt');
+  const numVt = document.getElementById('num-vt');
+  const inUcox = document.getElementById('in-ucox');
+  const numUcox = document.getElementById('num-ucox');
+  inVt.value = p.vt.toFixed(2);
+  inUcox.value = String(Math.round(p.uCox));
+  if (forceNumeric || document.activeElement !== numVt) {
+    numVt.value = p.vt.toFixed(2);
+  }
+  if (forceNumeric || document.activeElement !== numUcox) {
+    numUcox.value = String(Math.round(p.uCox));
+  }
+}
+
+function applyStaticLabels() {
+  const isN = mosType === 'NMOS';
+  document.documentElement.lang = currentLang;
+  document.title = t('pageTitle');
+  const metaDesc = document.querySelector('meta[name="description"]');
+  if (metaDesc) metaDesc.content = t('metaDesc');
+
+  document.getElementById('site-bar').setAttribute('aria-label', t('navAria'));
+  document.getElementById('nav-back').textContent = t('navBack');
+  document.getElementById('nav-dc').textContent = t('navDc');
+  document.getElementById('ui-kicker').textContent = t('kicker');
+  document.getElementById('ui-title').innerHTML = t('title');
+  document.getElementById('ui-subtitle').innerHTML = t('subtitle');
+  document.getElementById('type-group').setAttribute('aria-label', t('typeAria'));
+  document.getElementById('ui-preset-lbl').textContent = t('presetLbl');
+  document.getElementById('pre-cutoff').textContent = t('preCutoff');
+  document.getElementById('pre-tri').textContent = t('preTri');
+  document.getElementById('pre-pinch').textContent = isN ? t('prePinch') : t('prePinchP');
+  document.getElementById('pre-sat').textContent = t('preSat');
+  document.getElementById('pre-reset').textContent = t('preReset');
+  document.getElementById('ui-ss-title').innerHTML = t('ssTitle');
+  document.getElementById('ss-svg').setAttribute('aria-label', t('ssAria'));
+
+  document.getElementById('lbl-vgs').innerHTML = isN ? t('lblVgsN') : t('lblVgsP');
+  document.getElementById('lbl-vds').innerHTML = isN ? t('lblVdsN') : t('lblVdsP');
+  document.getElementById('lbl-vt').innerHTML  = isN ? t('lblVtN') : t('lblVtP');
+  document.getElementById('lbl-ucox').innerHTML = isN ? t('lblUcoxN') : t('lblUcoxP');
+  document.getElementById('num-vt').setAttribute('aria-label', isN ? t('ariaVtN') : t('ariaVtP'));
+  document.getElementById('num-ucox').setAttribute('aria-label', isN ? t('ariaUcoxN') : t('ariaUcoxP'));
+  document.getElementById('lbl-wl').textContent = t('lblWl');
+  document.getElementById('lbl-lam').textContent = t('lblLam');
+  document.getElementById('lam-min').textContent = t('lamMin');
+  document.getElementById('lam-max').textContent = t('lamMax');
+  document.getElementById('chart-title').innerHTML = isN ? t('chartTitleN') : t('chartTitleP');
+  document.getElementById('chart-hint').innerHTML = isN ? t('chartHintN') : t('chartHintP');
+  document.getElementById('leg-gds').textContent = isN ? t('legGdsN') : t('legGdsP');
+  document.getElementById('leg-gm').textContent = isN ? t('legGmN') : t('legGmP');
+  document.getElementById('proc-lbl').textContent = `${isN ? 'μnCox' : 'μpCox'} = ${Math.round(deviceParams[mosType].uCox)} μA/V²`;
+
+  document.querySelectorAll('[data-lang]').forEach(btn => {
+    btn.setAttribute('aria-pressed', String(btn.dataset.lang === currentLang));
+  });
+  document.querySelectorAll('[data-language-link]').forEach(link => {
+    const raw = link.getAttribute('href');
+    if (!raw || raw.startsWith('#')) return;
+    const url = new URL(raw, location.href);
+    url.searchParams.set('lang', currentLang);
+    link.setAttribute('href', url.pathname + url.search + url.hash);
+  });
+}
+
+function setLang(lang, updateUrl = false) {
+  currentLang = I18N[lang] ? lang : 'en';
+  try { localStorage.setItem('retro-lang', currentLang); } catch (e) {}
+  if (updateUrl) {
+    const url = new URL(location.href);
+    url.searchParams.set('lang', currentLang);
+    try { history.replaceState(null, '', url); } catch (e) {}
+  }
+  applyStaticLabels();
+  update();
+}
+
+// DC + Small-Signal MOSFET model (exact analytical partial derivatives)
+function mosSmallSignal(vgs, vds, k, vt, lam) {
+  const vov = vgs - vt;
+  if (vov <= 1e-9) {
+    return {
+      id: 0,
+      region: 'cutoff',
+      vov,
+      gm: 0,
+      gds: 0,
+      ro: Infinity,
+      av0: 0,
+      gmOverId: null
+    };
+  }
+  const vd = Math.max(0, vds);
+  if (vd < vov - 1e-9) {
+    const idBase = k * (vov * vd - 0.5 * vd * vd);
+    const id = idBase * (1 + lam * vd);
+    const gm = k * vd * (1 + lam * vd);
+    const gds = k * Math.max(0, vov - vd) * (1 + lam * vd) + lam * idBase;
+    const ro = gds > 1e-12 ? 1 / gds : Infinity;
+    const av0 = gds > 1e-12 ? gm / gds : (gm > 0 ? Infinity : 0);
+    const gmOverId = id > 1e-12 ? gm / id : null;
+    return { id, region: 'tri', vov, gm, gds, ro, av0, gmOverId };
+  }
+  const idBase = 0.5 * k * vov * vov;
+  const id = idBase * (1 + lam * vd);
+  const gm = k * vov * (1 + lam * vd);
+  const gds = lam * idBase;
+  const ro = gds > 1e-12 ? 1 / gds : Infinity;
+  const av0 = gds > 1e-12 ? gm / gds : Infinity;
+  const gmOverId = id > 1e-12 ? gm / id : null;
+  return { id, region: 'sat', vov, gm, gds, ro, av0, gmOverId };
+}
+
+function fmtI(i) {
+  const a = Math.abs(i);
+  if (a === 0) return '0.0 μA';
+  if (a < 1e-6) return `${(i * 1e9).toFixed(1)} nA`;
+  if (a < 1e-3) return `${(i * 1e6).toFixed(1)} μA`;
+  if (a < 1e-2) return `${(i * 1e3).toFixed(3)} mA`;
+  return `${(i * 1e3).toFixed(2)} mA`;
+}
+
+function fmtG(g) {
+  const a = Math.abs(g);
+  if (a <= 1e-12) return '0.0 μS';
+  if (a < 1e-6) return `${(g * 1e9).toFixed(1)} nS`;
+  if (a < 1e-3) return `${(g * 1e6).toFixed(1)} μS`;
+  if (a < 1e-2) return `${(g * 1e3).toFixed(2)} mS`;
+  return `${(g * 1e3).toFixed(1)} mS`;
+}
+
+function fmtR(r) {
+  if (!isFinite(r) || r > 1e11) return '∞';
+  if (r >= 1e6) return `${(r / 1e6).toFixed(2)} MΩ`;
+  if (r >= 1e3) return `${(r / 1e3).toFixed(1)} kΩ`;
+  return `${r.toFixed(0)} Ω`;
+}
+
+function setType(type) {
+  mosType = type;
+  document.getElementById('btn-nmos').classList.toggle('active', type === 'NMOS');
+  document.getElementById('btn-pmos').classList.toggle('active', type === 'PMOS');
+  syncDeviceControls(true);
+  applyStaticLabels();
+  update();
+}
+
+function applyPreset(vgs, vds) {
+  document.getElementById('in-vgs').value = vgs.toFixed(2);
+  document.getElementById('in-vds').value = vds.toFixed(2);
+  update();
+}
+
+function applyRegionPreset(mode) {
+  const vt = deviceParams[mosType].vt;
+  const headroom = Math.max(0.05, 1.20 - vt);
+  const r2 = v => Math.max(0, Math.min(1.20, Math.round(v * 100) / 100));
+
+  if (mode === 'cutoff') {
+    const vgs = r2(Math.max(0, Math.min(vt - 0.10, vt * 0.67)));
+    applyPreset(vgs, 0.60);
+  } else if (mode === 'tri') {
+    const vov = r2(Math.min(0.45, headroom * 0.75));
+    const vgs = r2(vt + Math.max(0.06, vov));
+    const effVov = Math.max(0.04, vgs - vt);
+    const vds = r2(Math.max(0.02, Math.min(effVov - 0.02, effVov * 0.30)));
+    applyPreset(vgs, vds);
+  } else if (mode === 'pinch') {
+    const vov = r2(Math.min(0.40, headroom * 0.75));
+    const vgs = r2(vt + Math.max(0.05, vov));
+    const vds = r2(vgs - vt);
+    applyPreset(vgs, vds);
+  } else if (mode === 'sat') {
+    const vov = r2(Math.min(0.40, headroom * 0.65));
+    const vgs = r2(vt + Math.max(0.05, vov));
+    const effVov = vgs - vt;
+    const vds = r2(Math.min(1.15, Math.max(effVov + 0.35, 0.80)));
+    applyPreset(vgs, vds);
+  }
+}
+
+function resetDefaults() {
+  deviceParams.NMOS = { ...DEFAULT_DEVICE_PARAMS.NMOS };
+  deviceParams.PMOS = { ...DEFAULT_DEVICE_PARAMS.PMOS };
+  document.getElementById('in-vgs').value = '0.60';
+  document.getElementById('in-vds').value = '0.60';
+  document.getElementById('in-wl').value  = '8';
+  document.getElementById('in-lam').value = '0.10';
+  syncDeviceControls(true);
+  update();
+}
+
+function update() {
+  const vgs = parseFloat(document.getElementById('in-vgs').value);
+  const vds = parseFloat(document.getElementById('in-vds').value);
+  const vt  = deviceParams[mosType].vt;
+  const uCoxMicro = deviceParams[mosType].uCox;
+  const wl  = parseFloat(document.getElementById('in-wl').value);
+  const lam = parseFloat(document.getElementById('in-lam').value);
+  const isN = mosType === 'NMOS';
+  const uCox = uCoxMicro * 1e-6;
+  const k = uCox * wl;
+
+  document.getElementById('val-vgs').textContent = `${vgs.toFixed(2)} V`;
+  document.getElementById('val-vds').textContent = `${vds.toFixed(2)} V`;
+  document.getElementById('val-wl').textContent  = `${wl}`;
+  document.getElementById('val-lam').textContent = `${lam.toFixed(2)} V⁻¹`;
+  document.getElementById('proc-lbl').textContent = `${isN ? 'μnCox' : 'μpCox'} = ${Math.round(uCoxMicro)} μA/V²`;
+
+  const res = mosSmallSignal(vgs, vds, k, vt, lam);
+  const c = COLORS[res.region];
+
+  document.getElementById('live-badge').innerHTML =
+    `<span class="badge badge-${res.region}"><span class="dot dot-${res.region}"></span>${regionLabel(res.region)}</span>`;
+
+  drawSmallSignalSchematic(isN, vgs, vds, vt, lam, res);
+  drawIVChart(isN, vgs, vds, vt, k, lam, res);
+
+  // Format KPI cards
+  const vCtrlSub = isN ? '∂I_D / ∂V_GS' : '∂I_D / ∂V_SG';
+  const roName = res.region === 'tri' ? 'r_ds' : 'r_o';
+  const roText = res.region === 'cutoff'
+    ? `${roName} = ∞ (${t('openCkt')})`
+    : (isFinite(res.ro) ? `${roName} = ${fmtR(res.ro)}` : `${roName} = ∞ (λ = 0)`);
+
+  let avMain = '0';
+  let avSub = t('offLabel');
+  if (res.region !== 'cutoff') {
+    if (!isFinite(res.av0)) {
+      avMain = '∞';
+      avSub = t('idealLam');
+    } else if (res.av0 <= 1e-6) {
+      avMain = '0.0 V/V';
+      avSub = 'g_m = 0';
+    } else {
+      avMain = res.av0 >= 100 ? `${res.av0.toFixed(0)} V/V` : `${res.av0.toFixed(1)} V/V`;
+      const db = 20 * Math.log10(res.av0);
+      avSub = `${db >= 0 ? '+' : ''}${db.toFixed(1)} dB`;
+    }
+  }
+
+  const gmIdMain = res.gmOverId !== null && isFinite(res.gmOverId)
+    ? `${res.gmOverId.toFixed(2)} V⁻¹`
+    : '—';
+  const gmIdSub = `I_D = ${fmtI(res.id)}`;
+
+  document.getElementById('kpis').innerHTML = `
+    <div class="kpi-card gm-accent">
+      <div class="kpi-label">${t('kpiGm')}</div>
+      <div class="kpi-value">${fmtG(res.gm)}</div>
+      <div class="kpi-sub">${vCtrlSub}</div>
+    </div>
+    <div class="kpi-card gds-accent">
+      <div class="kpi-label">${t('kpiGds')}</div>
+      <div class="kpi-value">${fmtG(res.gds)}</div>
+      <div class="kpi-sub">${roText}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">${t('kpiAv')}</div>
+      <div class="kpi-value">${avMain}</div>
+      <div class="kpi-sub">${avSub}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">${t('kpiGmId')}</div>
+      <div class="kpi-value">${gmIdMain}</div>
+      <div class="kpi-sub">${gmIdSub}</div>
+    </div>
+  `;
+
+  // Live substituted equations box
+  const sGS = isN ? 'V_GS' : 'V_SG';
+  const sDS = isN ? 'V_DS' : 'V_SD';
+  const sVt = isN ? 'V_tn' : '|V_tp|';
+  const kM = (k * 1e3).toFixed(2);
+  const lamFactor = lam > 0 ? `·(1 + ${lam.toFixed(2)}·${vds.toFixed(2)})` : '';
+  const eqEl = document.getElementById('eq-box');
+  eqEl.style.borderLeftColor = c.border;
+
+  if (res.region === 'cutoff') {
+    eqEl.innerHTML =
+      `<strong>${mosType} ${t('regCutoff')}:</strong> ${sGS} (${vgs.toFixed(2)} V) ≤ ${sVt} (${vt.toFixed(2)} V)<br/>` +
+      `${t('eqCutoffNote')}`;
+  } else if (res.region === 'tri') {
+    eqEl.innerHTML =
+      `<strong>${mosType} ${t('regTri')}:</strong> ${sDS} (${vds.toFixed(2)} V) &lt; V_OV (${res.vov.toFixed(2)} V)<br/>` +
+      `g_m = ${kM} mA/V² · ${vds.toFixed(2)} V${lamFactor} = <strong>${fmtG(res.gm)}</strong> &nbsp;|&nbsp; ` +
+      `g_ds = <strong>${fmtG(res.gds)}</strong> (r_ds = ${fmtR(res.ro)})`;
+  } else {
+    const roPart = lam > 0
+      ? `g_ds = λ·I_D/(1+λ${sDS}) = <strong>${fmtG(res.gds)}</strong> (r_o = ${fmtR(res.ro)})`
+      : `g_ds = <strong>0.0 μS</strong> (r_o = ∞, λ = 0)`;
+    eqEl.innerHTML =
+      `<strong>${mosType} ${t('regSat')}:</strong> ${sDS} (${vds.toFixed(2)} V) ≥ V_OV (${res.vov.toFixed(2)} V)<br/>` +
+      `g_m = ${kM} mA/V² · ${res.vov.toFixed(2)} V${lamFactor} = <strong>${fmtG(res.gm)}</strong> &nbsp;|&nbsp; ${roPart}`;
+  }
+
+  // Highlight active small-signal reference card
+  document.getElementById('ref-grid').innerHTML = `
+    <div class="ref-card ${res.region === 'cutoff' ? 'active-cutoff' : ''}">
+      <div class="ref-title"><span>${t('refCutoffTitle')}</span><span class="badge badge-cutoff">${t('refCutoffBadge')}</span></div>
+      <div class="ref-cond">${sGS} ≤ ${sVt}</div>
+      <div class="ref-eq">${t('refCutoffEq1')}<br/>${t('refCutoffEq2')}</div>
+    </div>
+    <div class="ref-card ${res.region === 'tri' ? 'active-tri' : ''}">
+      <div class="ref-title"><span>${t('refTriTitle')}</span><span class="badge badge-tri">${t('refTriBadge')}</span></div>
+      <div class="ref-cond">${sGS} &gt; ${sVt} ${t('andWord')} ${sDS} &lt; V_OV</div>
+      <div class="ref-eq">g_m = k'·(W/L)·${sDS}${lam > 0 ? '·(1+λ' + sDS + ')' : ''}<br/>g_ds ≈ k'·(W/L)·(V_OV − ${sDS})</div>
+    </div>
+    <div class="ref-card ${res.region === 'sat' ? 'active-sat' : ''}">
+      <div class="ref-title"><span>${t('refSatTitle')}</span><span class="badge badge-sat">${t('refSatBadge')}</span></div>
+      <div class="ref-cond">${sGS} &gt; ${sVt} ${t('andWord')} ${sDS} ≥ V_OV</div>
+      <div class="ref-eq">g_m = k'·(W/L)·V_OV${lam > 0 ? '·(1+λ' + sDS + ')' : ''} = 2I_D/V_OV<br/>g_ds = λI_D/(1+λ${sDS}), &nbsp;A_v0 = g_m/g_ds</div>
+    </div>
+  `;
+}
+
+function drawSmallSignalSchematic(isN, vgs, vds, vt, lam, res) {
+  const svg = document.getElementById('ss-svg');
+  const reg = res.region;
+  const vCtrl = isN ? 'v_gs' : 'v_sg';
+  const vOut  = isN ? 'v_ds' : 'v_sd';
+  const dirLbl = isN ? 'D → S' : 'S → D';
+
+  const gmActive = res.gm > 1e-12;
+  const gdsActive = res.gds > 1e-12;
+  const isCutoff = reg === 'cutoff';
+  const isTri = reg === 'tri';
+  const isSat = reg === 'sat';
+
+  // Region-adaptive visual emphasis for gm source and gds resistor
+  const gmColor = !gmActive
+    ? '#94a3b8'
+    : (isSat ? '#0284c7' : '#d97706');
+  const gmCardBg = !gmActive
+    ? '#f8fafc'
+    : (isSat ? '#e0f2fe' : '#fffbeb');
+  const gmCardBorder = !gmActive
+    ? '#cbd5e1'
+    : (isSat ? '#38bdf8' : '#fbbf24');
+  const gmDash = gmActive ? '' : 'stroke-dasharray="4 3"';
+  const gmOpacity = gmActive ? '1' : '0.5';
+  const gmStrokeW = isSat && gmActive ? '2.5' : (gmActive ? '2.0' : '1.6');
+
+  const gdsColor = !gdsActive
+    ? '#94a3b8'
+    : (isTri ? '#d97706' : '#7c3aed');
+  const gdsCardBg = !gdsActive
+    ? '#f8fafc'
+    : (isTri ? '#fef3c7' : '#f3e8ff');
+  const gdsCardBorder = !gdsActive
+    ? '#cbd5e1'
+    : (isTri ? '#f59e0b' : '#a78bfa');
+  const gdsDash = gdsActive ? '' : 'stroke-dasharray="4 3"';
+  const gdsOpacity = gdsActive ? '1' : '0.5';
+  const gdsStrokeW = isTri && gdsActive ? '2.6' : (gdsActive ? '2.0' : '1.6');
+
+  const wireColor = isCutoff ? '#94a3b8' : '#1e293b';
+
+  // Dependent source internal arrow (NMOS points down D->S, PMOS points up S->D)
+  const gmArrow = isN
+    ? `<line x1="226" y1="129" x2="226" y2="154" stroke="${gmColor}" stroke-width="2.2" stroke-linecap="round"/>
+       <polygon points="226,161 221,152 231,152" fill="${gmColor}"/>`
+    : `<line x1="226" y1="157" x2="226" y2="132" stroke="${gmColor}" stroke-width="2.2" stroke-linecap="round"/>
+       <polygon points="226,125 221,134 231,134" fill="${gmColor}"/>`;
+
+  // Drain terminal small-signal current arrow i_d
+  const idArrowColor = isCutoff ? '#94a3b8' : '#dc2626';
+  const drainArrow = isN
+    ? `<line x1="422" y1="74" x2="394" y2="74" stroke="${idArrowColor}" stroke-width="1.8" stroke-linecap="round"/>
+       <polygon points="388,74 396,70.5 396,77.5" fill="${idArrowColor}"/>`
+    : `<line x1="392" y1="74" x2="420" y2="74" stroke="${idArrowColor}" stroke-width="1.8" stroke-linecap="round"/>
+       <polygon points="426,74 418,70.5 418,77.5" fill="${idArrowColor}"/>`;
+
+  // Live indicator badge text
+  const gmValText = `g_m = ${fmtG(res.gm)}`;
+  const gmSubText = gmActive ? `g_m·${vCtrl} (${dirLbl})` : `${t('svgOpen')} (g_m = 0)`;
+  const roTag = isTri ? 'r_ds' : 'r_o';
+  const gdsValText = `g_ds = ${fmtG(res.gds)}`;
+  const gdsSubText = gdsActive ? `${roTag} = ${fmtR(res.ro)}` : `${t('svgOpen')} (${roTag} = ∞)`;
+
+  // Region summary banner
+  let statusText;
+  let statusColor;
+  if (isCutoff) {
+    statusText = t('svgCutoffMsg');
+    statusColor = '#64748b';
+  } else if (isTri) {
+    statusText = vds <= 1e-9
+      ? (isN ? t('svgTriZeroMsg') : t('svgTriZeroMsgP'))
+      : t('svgTriMsg');
+    statusColor = '#b45309';
+  } else {
+    statusText = lam <= 0 ? t('svgSatIdealMsg') : t('svgSatMsg');
+    statusColor = '#047857';
+  }
+
+  // Dominant element ring / highlight cue
+  const gmGlow = isSat && gmActive
+    ? `<polygon points="226,113 256,143 226,173 196,143" fill="#e0f2fe" fill-opacity="0.7" stroke="none"/>`
+    : '';
+  const gdsGlow = isTri && gdsActive
+    ? `<rect x="349" y="112" width="26" height="62" rx="7" fill="#fef3c7" fill-opacity="0.9" stroke="none"/>`
+    : '';
+
+  svg.innerHTML = `
+    <!-- Live Parameter Callout Card: g_m -->
+    <g>
+      <rect x="158" y="12" width="136" height="42" rx="8" fill="${gmCardBg}" stroke="${gmCardBorder}" stroke-width="1.4"/>
+      <text x="226" y="30" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.2" font-weight="700" fill="${gmActive ? '#0f172a' : '#64748b'}">${gmValText}</text>
+      <text x="226" y="45" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.2" font-weight="600" fill="${gmColor}">${gmSubText}</text>
+      <line x1="226" y1="54" x2="226" y2="82" stroke="${gmCardBorder}" stroke-width="1.3" stroke-dasharray="3 2"/>
+    </g>
+
+    <!-- Live Parameter Callout Card: g_ds / r_o -->
+    <g>
+      <rect x="304" y="12" width="136" height="42" rx="8" fill="${gdsCardBg}" stroke="${gdsCardBorder}" stroke-width="1.4"/>
+      <text x="372" y="30" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.2" font-weight="700" fill="${gdsActive ? '#0f172a' : '#64748b'}">${gdsValText}</text>
+      <text x="372" y="45" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.2" font-weight="600" fill="${gdsColor}">${gdsSubText}</text>
+      <line x1="362" y1="54" x2="362" y2="82" stroke="${gdsCardBorder}" stroke-width="1.3" stroke-dasharray="3 2"/>
+    </g>
+
+    <!-- Gate Terminal (G) & Open-Circuit Input Port -->
+    <line x1="48" y1="88" x2="122" y2="88" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="44" cy="88" r="4.5" fill="#fff" stroke="#0f172a" stroke-width="2.2"/>
+    <text x="24" y="93" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">G</text>
+    <circle cx="122" cy="88" r="3" fill="#fff" stroke="#1e293b" stroke-width="1.8"/>
+    <text x="84" y="77" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.4" font-weight="600" fill="#64748b">${t('svgGateOpen')}</text>
+
+    <!-- Control Voltage v_gs / v_sg across open G-S port -->
+    <line x1="122" y1="95" x2="122" y2="193" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 3"/>
+    <text x="108" y="110" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="800" fill="#0284c7">${isN ? '+' : '−'}</text>
+    <rect x="98" y="132" width="48" height="20" rx="5" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1"/>
+    <text x="122" y="146" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#0369a1">${vCtrl}</text>
+    <text x="108" y="188" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="800" fill="#0284c7">${isN ? '−' : '+'}</text>
+
+    <!-- Source Terminal (S) & Common Bottom Rail -->
+    <line x1="48" y1="198" x2="362" y2="198" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="44" cy="198" r="4.5" fill="#fff" stroke="#0f172a" stroke-width="2.2"/>
+    <text x="24" y="203" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">S</text>
+    <circle cx="122" cy="198" r="3" fill="#1e293b"/>
+
+    <!-- Drain Top Rail & Drain Terminal (D) -->
+    <line x1="226" y1="88" x2="436" y2="88" stroke="${wireColor}" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="440" cy="88" r="4.5" fill="#fff" stroke="#0f172a" stroke-width="2.2"/>
+    <text x="460" y="93" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">D</text>
+
+    <!-- Small-signal Drain current i_d indicator -->
+    ${drainArrow}
+    <text x="407" y="66" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.2" font-weight="700" fill="${idArrowColor}">i_d</text>
+
+    <!-- Dependent Current Source Branch: g_m · v_gs (x = 226) -->
+    <g opacity="${gmOpacity}">
+      <line x1="226" y1="88" x2="226" y2="117" stroke="${gmColor}" stroke-width="2" ${gmDash}/>
+      <line x1="226" y1="169" x2="226" y2="198" stroke="${gmColor}" stroke-width="2" ${gmDash}/>
+      ${gmGlow}
+      <polygon points="226,117 252,143 226,169 200,143" fill="#ffffff" stroke="${gmColor}" stroke-width="${gmStrokeW}" ${gmDash}/>
+      ${gmArrow}
+      <text x="259" y="140" text-anchor="start" font-family="JetBrains Mono, monospace" font-size="10.8" font-weight="700" fill="${gmColor}">g_m·${vCtrl}</text>
+      <text x="259" y="153" text-anchor="start" font-family="JetBrains Mono, monospace" font-size="9.4" font-weight="600" fill="#64748b">${gmActive ? fmtG(res.gm) : t('svgOpen')}</text>
+    </g>
+    <circle cx="226" cy="88" r="3.4" fill="${wireColor}"/>
+    <circle cx="226" cy="198" r="3.4" fill="#1e293b"/>
+
+    <!-- Output Conductance / Resistance Branch: g_ds (r_o) (x = 362) -->
+    <g opacity="${gdsOpacity}">
+      <line x1="362" y1="88" x2="362" y2="116" stroke="${gdsColor}" stroke-width="2" ${gdsDash}/>
+      <line x1="362" y1="170" x2="362" y2="198" stroke="${gdsColor}" stroke-width="2" ${gdsDash}/>
+      ${gdsGlow}
+      <polyline
+        points="362,116 370,120.5 354,129.5 370,138.5 354,147.5 370,156.5 354,165.5 362,170"
+        fill="none"
+        stroke="${gdsColor}"
+        stroke-width="${gdsStrokeW}"
+        stroke-linejoin="round"
+        stroke-linecap="round"
+        ${gdsDash}
+      />
+      <text x="380" y="140" text-anchor="start" font-family="JetBrains Mono, monospace" font-size="10.8" font-weight="700" fill="${gdsColor}">g_ds</text>
+      <text x="380" y="153" text-anchor="start" font-family="JetBrains Mono, monospace" font-size="9.4" font-weight="600" fill="#64748b">${gdsActive ? `${roTag}=${fmtR(res.ro)}` : t('svgOpen')}</text>
+    </g>
+    <circle cx="362" cy="88" r="3.4" fill="${wireColor}"/>
+    <circle cx="362" cy="198" r="3.4" fill="#1e293b"/>
+
+    <!-- Region-Specific Summary Strip -->
+    <rect x="20" y="216" width="440" height="44" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="240" y="233" text-anchor="middle" font-size="10.4" font-weight="700" fill="${statusColor}">${statusText}</text>
+    <text x="240" y="250" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.2" font-weight="600" fill="#334155">
+      i_d = g_m·${vCtrl} + g_ds·${vOut}  ·  ${isN ? 'NMOS' : 'PMOS'} (${regionLabel(reg)})
+    </text>
+  `;
+}
+
+function drawIVChart(isN, vgs, vds, vt, k, lam, res) {
+  const canvas = document.getElementById('iv-canvas');
+  const dpr = window.devicePixelRatio || 1;
+  const wrap = canvas.parentElement;
+  const w = Math.max(280, Math.round(wrap.clientWidth));
+  const h = CHART_CSS_HEIGHT;
+
+  canvas.style.width = w + 'px';
+  canvas.style.height = h + 'px';
+  const targetW = Math.round(w * dpr);
+  const targetH = Math.round(h * dpr);
+  if (canvas.width !== targetW || canvas.height !== targetH) {
+    canvas.width = targetW;
+    canvas.height = targetH;
+  }
+
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const pad = { l: 60, r: 22, t: 26, b: 42 };
+  const pw = w - pad.l - pad.r;
+  const ph = h - pad.t - pad.b;
+  const xMax = 1.2;
+  const maxVov = Math.max(0.25, 1.2 - vt);
+  const yMax = Math.max(0.5 * k * maxVov * maxVov * (1 + lam * xMax) * 1.12, 1e-6);
+
+  plotBounds = { pad, pw, ph, xMax, yMax };
+
+  const xPx = x => pad.l + (x / xMax) * pw;
+  const yPx = y => pad.t + ph - (y / yMax) * ph;
+
+  // Shaded Triode vs Saturation zones
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(pad.l, pad.t, pw, ph);
+  ctx.clip();
+
+  ctx.fillStyle = 'rgba(16, 185, 129, 0.05)';
+  ctx.fillRect(pad.l, pad.t, pw, ph);
+
+  ctx.beginPath();
+  ctx.moveTo(xPx(0), pad.t);
+  for (let i = 0; i <= 120; i++) {
+    const vx = (i / 120) * xMax;
+    const vy = 0.5 * k * vx * vx * (1 + lam * vx);
+    if (vy >= yMax) {
+      ctx.lineTo(xPx(vx), pad.t);
+      break;
+    }
+    ctx.lineTo(xPx(vx), yPx(vy));
+  }
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(245, 158, 11, 0.08)';
+  ctx.fill();
+  ctx.restore();
+
+  // Grid & axis ticks
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 6; i++) {
+    const x = (i / 6) * xMax;
+    ctx.beginPath(); ctx.moveTo(xPx(x), pad.t); ctx.lineTo(xPx(x), pad.t + ph); ctx.stroke();
+    ctx.fillStyle = '#64748b'; ctx.font = '11px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+    ctx.fillText(x.toFixed(1) + 'V', xPx(x), pad.t + ph + 16);
+  }
+  for (let j = 0; j <= 4; j++) {
+    const y = (j / 4) * yMax;
+    ctx.beginPath(); ctx.moveTo(pad.l, yPx(y)); ctx.lineTo(pad.l + pw, yPx(y)); ctx.stroke();
+    ctx.fillStyle = '#64748b'; ctx.font = '11px JetBrains Mono, monospace'; ctx.textAlign = 'right';
+    let yLbl;
+    if (yMax < 1e-3) {
+      yLbl = yMax < 1e-4 ? `${(y * 1e6).toFixed(1)}μA` : `${Math.round(y * 1e6)}μA`;
+    } else {
+      yLbl = yMax >= 10e-3 ? `${(y * 1e3).toFixed(1)}mA` : `${(y * 1e3).toFixed(2)}mA`;
+    }
+    ctx.fillText(yLbl, pad.l - 7, yPx(y) + 4);
+  }
+
+  // Pinch-off boundary parabola
+  ctx.save();
+  ctx.beginPath(); ctx.rect(pad.l, pad.t, pw, ph); ctx.clip();
+  ctx.setLineDash([5, 5]);
+  ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  for (let i = 0; i <= 140; i++) {
+    const vx = (i / 140) * xMax;
+    const vy = 0.5 * k * vx * vx * (1 + lam * vx);
+    if (i === 0) ctx.moveTo(xPx(vx), yPx(vy));
+    else ctx.lineTo(xPx(vx), yPx(vy));
+    if (vy > yMax) break;
+  }
+  ctx.stroke();
+
+  // Family of background V_GS curves
+  ctx.setLineDash([]);
+  const availOv = Math.max(0, 1.2 - vt);
+  const ovSteps = availOv >= 0.60
+    ? [0.2, 0.4, 0.6, 0.8]
+    : (availOv >= 0.36 ? [0.1, 0.2, 0.3, 0.4, 0.5] : [0.08, 0.16, 0.24, 0.30]);
+  const steps = ovSteps.map(ov => vt + ov).filter(v => v <= 1.201);
+  steps.forEach(vg => {
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    for (let i = 0; i <= 120; i++) {
+      const vx = (i / 120) * xMax;
+      const vy = mosSmallSignal(vg, vx, k, vt, lam).id;
+      if (i === 0) ctx.moveTo(xPx(vx), yPx(vy));
+      else ctx.lineTo(xPx(vx), yPx(vy));
+    }
+    ctx.stroke();
+  });
+
+  // Ghost V_GS + ΔV_GS curve to visually show g_m = ∂I_D/∂V_GS vertical spacing
+  const dVgs = 0.08;
+  const vov = Math.max(0, vgs - vt);
+  if (vov > 1e-9 && vgs + dVgs <= 1.28) {
+    ctx.save();
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = 'rgba(2, 132, 199, 0.45)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    for (let i = 0; i <= 100; i++) {
+      const vx = (i / 100) * xMax;
+      const vy = mosSmallSignal(vgs + dVgs, vx, k, vt, lam).id;
+      if (i === 0) ctx.moveTo(xPx(vx), yPx(vy));
+      else ctx.lineTo(xPx(vx), yPx(vy));
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Active I_D vs V_DS curve colored by Triode vs Saturation
+  if (vov > 1e-9) {
+    const xEndTri = Math.min(xMax, vov);
+    ctx.strokeStyle = COLORS.tri.border;
+    ctx.lineWidth = 3.0;
+    ctx.beginPath();
+    for (let i = 0; i <= 70; i++) {
+      const vx = (i / 70) * xEndTri;
+      const vy = mosSmallSignal(vgs, vx, k, vt, lam).id;
+      if (i === 0) ctx.moveTo(xPx(vx), yPx(vy));
+      else ctx.lineTo(xPx(vx), yPx(vy));
+    }
+    ctx.stroke();
+
+    if (vov < xMax) {
+      ctx.strokeStyle = COLORS.sat.border;
+      ctx.lineWidth = 3.0;
+      ctx.beginPath();
+      for (let i = 0; i <= 70; i++) {
+        const vx = vov + (i / 70) * (xMax - vov);
+        const vy = mosSmallSignal(vgs, vx, k, vt, lam).id;
+        if (i === 0) ctx.moveTo(xPx(vx), yPx(vy));
+        else ctx.lineTo(xPx(vx), yPx(vy));
+      }
+      ctx.stroke();
+
+      const kneeY = mosSmallSignal(vgs, vov, k, vt, lam).id;
+      ctx.fillStyle = '#fff';
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(xPx(vov), yPx(kneeY), 3.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+  } else {
+    ctx.strokeStyle = COLORS.cutoff.border;
+    ctx.lineWidth = 3.0;
+    ctx.beginPath(); ctx.moveTo(xPx(0), yPx(0)); ctx.lineTo(xPx(xMax), yPx(0)); ctx.stroke();
+  }
+
+  // Visual small-signal g_m vertical sensitivity bar at Q-point (I_D(V_GS) -> I_D(V_GS + dVgs))
+  const ox = xPx(vds);
+  const oy = yPx(Math.min(yMax, res.id));
+  if (res.gm > 1e-12 && vgs + dVgs <= 1.28) {
+    const idPlus = mosSmallSignal(vgs + dVgs, vds, k, vt, lam).id;
+    const oyPlus = yPx(Math.min(yMax, idPlus));
+    if (oy - oyPlus > 5) {
+      ctx.strokeStyle = '#0284c7';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(ox, oy - 6);
+      ctx.lineTo(ox, oyPlus + 4);
+      ctx.stroke();
+      // Small arrowheads
+      ctx.fillStyle = '#0284c7';
+      ctx.beginPath();
+      ctx.moveTo(ox, oyPlus + 1);
+      ctx.lineTo(ox - 3.5, oyPlus + 7);
+      ctx.lineTo(ox + 3.5, oyPlus + 7);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+
+  // Visual small-signal tangent line for g_ds = ∂I_D / ∂V_DS at Q-point
+  if (res.region !== 'cutoff') {
+    const dxV = 0.24;
+    const x1 = Math.max(0, vds - dxV);
+    const x2 = Math.min(xMax, vds + dxV);
+    const y1 = res.id + res.gds * (x1 - vds);
+    const y2 = res.id + res.gds * (x2 - vds);
+
+    ctx.strokeStyle = '#7c3aed';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(xPx(x1), yPx(y1));
+    ctx.lineTo(xPx(x2), yPx(y2));
+    ctx.stroke();
+
+    // Small slope badge safely clamped inside plot area
+    const sLbl = t('slopeLbl');
+    ctx.font = '700 10px JetBrains Mono, monospace';
+    const sW = ctx.measureText(sLbl).width;
+    const placeRight = vds < 0.68;
+    const rawTx = placeRight ? xPx(x2) + 5 : xPx(x1) - 5 - sW;
+    const clampedTx = Math.max(pad.l + 6, Math.min(pad.l + pw - sW - 6, rawTx));
+    const ty = Math.max(pad.t + 26, Math.min(pad.t + ph - 8, yPx(placeRight ? y2 : y1) - 6));
+    ctx.fillStyle = '#6d28d9';
+    ctx.textAlign = 'left';
+    ctx.fillText(sLbl, clampedTx, ty);
+  }
+  ctx.restore();
+
+  // Operating point crosshair & dot
+  ctx.save();
+  ctx.setLineDash([3, 3]);
+  ctx.strokeStyle = 'rgba(15, 23, 42, 0.28)';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(ox, pad.t + ph); ctx.lineTo(ox, oy); ctx.lineTo(pad.l, oy); ctx.stroke();
+  ctx.restore();
+
+  ctx.fillStyle = COLORS[res.region].fg;
+  ctx.beginPath(); ctx.arc(ox, oy, 6.6, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.2; ctx.stroke();
+
+  // Floating Q-point coordinate pill
+  const lbl = `Q(${vds.toFixed(2)}V, ${fmtI(res.id)})`;
+  ctx.font = '600 10.8px JetBrains Mono, monospace';
+  const tw = ctx.measureText(lbl).width + 12;
+  const bx = Math.min(pad.l + pw - tw - 4, Math.max(pad.l + 4, ox + (vds > 0.72 ? -tw - 10 : 10)));
+  const by = Math.max(pad.t + 22, Math.min(pad.t + ph - 26, oy + 10));
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+  ctx.beginPath(); ctx.roundRect(bx, by, tw, 20, 5); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'left';
+  ctx.fillText(lbl, bx + 6, by + 13.8);
+
+  // Corner labels & X axis
+  ctx.fillStyle = COLORS.tri.fg; ctx.font = '700 11px Inter, sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText(t('plotTri'), pad.l + 8, pad.t + 15);
+  ctx.fillStyle = COLORS.sat.fg; ctx.textAlign = 'right';
+  ctx.fillText(isN ? t('plotSatN') : t('plotSatP'), pad.l + pw - 8, pad.t + 15);
+
+  ctx.fillStyle = '#0f172a'; ctx.font = '600 12px Inter, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(isN ? t('plotAxisN') : t('plotAxisP'), pad.l + pw / 2, h - 8);
+}
+
+// Wire language toggle
+document.querySelectorAll('[data-lang]').forEach(btn => {
+  btn.addEventListener('click', () => setLang(btn.dataset.lang, true));
+});
+
+// Wire standard sliders
+['in-vgs', 'in-vds', 'in-wl', 'in-lam'].forEach(id => {
+  document.getElementById(id).addEventListener('input', update);
+});
+
+// Wire paired slider + numeric input controls for per-device V_th and μ·C_ox
+function attachDeviceParamControl(paramKey, sliderId, numId) {
+  const slider = document.getElementById(sliderId);
+  const num = document.getElementById(numId);
+  const { min, max, decimals } = PARAM_LIMITS[paramKey];
+
+  slider.addEventListener('input', () => {
+    const val = clampParam(paramKey, parseFloat(slider.value));
+    deviceParams[mosType][paramKey] = val;
+    num.value = val.toFixed(decimals);
+    update();
+  });
+
+  num.addEventListener('input', () => {
+    const raw = parseFloat(num.value);
+    if (!Number.isFinite(raw)) return;
+    if (raw >= min && raw <= max) {
+      const val = clampParam(paramKey, raw);
+      deviceParams[mosType][paramKey] = val;
+      slider.value = val.toFixed(decimals);
+      update();
+    }
+  });
+
+  const commitNum = () => {
+    const raw = parseFloat(num.value);
+    const val = Number.isFinite(raw)
+      ? clampParam(paramKey, raw)
+      : deviceParams[mosType][paramKey];
+    deviceParams[mosType][paramKey] = val;
+    slider.value = val.toFixed(decimals);
+    num.value = val.toFixed(decimals);
+    update();
+  };
+
+  num.addEventListener('change', commitNum);
+  num.addEventListener('blur', commitNum);
+  num.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      commitNum();
+      num.blur();
+    }
+  });
+}
+
+attachDeviceParamControl('vt', 'in-vt', 'num-vt');
+attachDeviceParamControl('uCox', 'in-ucox', 'num-ucox');
+
+// Click/drag directly on plot to sweep V_DS / V_SD
+(function attachScrub() {
+  const canvas = document.getElementById('iv-canvas');
+  let dragging = false;
+  const move = e => {
+    if (!plotBounds) return;
+    const rect = canvas.getBoundingClientRect();
+    const cx = e.touches ? e.touches[0].clientX : e.clientX;
+    const rel = cx - rect.left - plotBounds.pad.l;
+    const val = Math.max(0, Math.min(plotBounds.xMax, (rel / plotBounds.pw) * plotBounds.xMax));
+    document.getElementById('in-vds').value = val.toFixed(2);
+    update();
+  };
+  canvas.addEventListener('mousedown', e => { dragging = true; move(e); });
+  window.addEventListener('mousemove', e => { if (dragging) move(e); });
+  window.addEventListener('mouseup', () => { dragging = false; });
+  canvas.addEventListener('touchstart', e => { dragging = true; move(e); }, { passive: true });
+  window.addEventListener('touchmove', e => { if (dragging) move(e); }, { passive: true });
+  window.addEventListener('touchend', () => { dragging = false; });
+})();
+
+window.addEventListener('resize', update);
+let initialLang = 'en';
+try {
+  const saved = localStorage.getItem('retro-lang');
+  if (saved === 'es' || saved === 'en') initialLang = saved;
+} catch (e) {}
+const requestedLang = new URLSearchParams(location.search).get('lang');
+if (requestedLang === 'es' || requestedLang === 'en') initialLang = requestedLang;
+syncDeviceControls(true);
+setLang(initialLang);
+</script>
+</body>
+</html>
