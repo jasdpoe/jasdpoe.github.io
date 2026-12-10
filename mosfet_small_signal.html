@@ -47,6 +47,9 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      overflow-x: clip;
+    }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       background: var(--bg);
@@ -59,6 +62,7 @@
     .app {
       max-width: 1140px;
       margin: 0 auto;
+      width: 100%;
     }
 
     /* Site navigation bar */
@@ -243,13 +247,20 @@
     /* Row 1: Hybrid-pi schematic + Controls & KPIs */
     .top-grid {
       display: grid;
-      grid-template-columns: 1.02fr 1fr;
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
       gap: 18px;
       align-items: stretch;
       margin-bottom: 16px;
     }
+    .top-grid > *,
+    .charts-2col > *,
+    .controls-grid > *,
+    .kpi-grid > *,
+    .ref-grid > * {
+      min-width: 0;
+    }
     @media (max-width: 920px) {
-      .top-grid { grid-template-columns: 1fr; }
+      .top-grid { grid-template-columns: minmax(0, 1fr); }
       .card { padding: 18px; }
     }
 
@@ -258,6 +269,7 @@
       flex-direction: column;
       gap: 12px;
       justify-content: space-between;
+      min-width: 0;
     }
 
     /* Schematic & Chart Boxes */
@@ -376,12 +388,15 @@
       width: 100%;
       height: 276px;
       position: relative;
+      min-width: 0;
+      overflow: hidden;
     }
     .chart-wrap canvas {
       width: 100%;
       height: 276px;
       display: block;
       cursor: crosshair;
+      touch-action: pan-y;
     }
 
     .view-3d-wrap {
@@ -401,12 +416,14 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       overflow: hidden;
+      min-width: 0;
     }
     .canvas-3d-wrap canvas {
       width: 100%;
       height: 390px;
       display: block;
       cursor: grab;
+      touch-action: none;
     }
     .canvas-3d-wrap canvas:active {
       cursor: grabbing;
@@ -648,6 +665,7 @@
       padding: 11px 14px;
       color: var(--text);
       line-height: 1.6;
+      overflow-wrap: anywhere;
     }
 
     /* Reference Cheat Sheet */
@@ -661,6 +679,136 @@
     }
     @media (max-width: 760px) {
       .ref-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Mobile responsive refinements (phones <= 640px) */
+    @media (max-width: 640px) {
+      body {
+        padding: 12px 10px 36px;
+      }
+      .site-bar {
+        font-size: 0.78rem;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .site-bar-links {
+        gap: 8px;
+      }
+      .card {
+        padding: 14px 12px;
+        border-radius: 14px;
+      }
+      .header {
+        padding-bottom: 14px;
+        margin-bottom: 14px;
+        gap: 12px;
+      }
+      .subtitle {
+        font-size: 0.84rem;
+      }
+      #type-group {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+      #type-group .toggle-btn {
+        padding: 7px 10px;
+      }
+      .preset-row {
+        gap: 6px;
+        margin-bottom: 14px;
+      }
+      .preset-label {
+        width: 100%;
+        margin-bottom: 2px;
+      }
+      .btn {
+        font-size: 0.74rem;
+        padding: 5px 9px;
+      }
+      .viz-box {
+        padding: 10px;
+      }
+      .viz-title {
+        font-size: 0.73rem;
+      }
+      .controls-panel {
+        padding: 10px;
+      }
+      .controls-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .plots-section {
+        padding: 10px;
+      }
+      .plots-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      #plot-mode-group {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+      #plot-mode-group .toggle-btn {
+        white-space: normal;
+        text-align: center;
+        line-height: 1.25;
+        font-size: 0.73rem;
+        padding: 6px 6px;
+      }
+      .charts-2col {
+        gap: 12px;
+      }
+      .subchart-card {
+        padding: 8px;
+      }
+      .subchart-title {
+        font-size: 0.74rem;
+      }
+      .slope-chip {
+        font-size: 0.68rem;
+        padding: 2px 6px;
+      }
+      .chart-wrap,
+      .chart-wrap canvas {
+        height: 236px;
+      }
+      .canvas-3d-wrap,
+      .canvas-3d-wrap canvas {
+        height: 290px;
+      }
+      .bar-3d {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+      .cam-presets {
+        width: 100%;
+      }
+      .kpi-grid {
+        gap: 7px;
+      }
+      .kpi-card {
+        padding: 8px 9px;
+      }
+      .kpi-value {
+        font-size: 0.88rem;
+      }
+      .kpi-sub {
+        white-space: normal;
+        font-size: 0.67rem;
+      }
+      .eq-box {
+        font-size: 0.74rem;
+        padding: 10px 11px;
+      }
+      .ref-card {
+        padding: 10px 12px;
+      }
     }
     .ref-card {
       border: 1px solid var(--border);
@@ -1136,8 +1284,8 @@ const deviceParams = {
 
 let vgsPlotBounds = null;
 let vdsPlotBounds = null;
-const CHART_2D_HEIGHT = 276;
-const CHART_3D_HEIGHT = 390;
+function get2DChartHeight() { return window.innerWidth <= 640 ? 236 : 276; }
+function get3DChartHeight() { return window.innerWidth <= 640 ? 290 : 390; }
 
 // 3D camera state (yaw in radians around vertical Z-axis, pitch tilt)
 const cam3d = {
@@ -1499,16 +1647,16 @@ function update() {
       `${t('eqCutoffNote')}`;
   } else if (res.region === 'tri') {
     eqEl.innerHTML =
-      `<strong>${mosType} ${t('regTri')}:</strong> ${sDS} (${vds.toFixed(2)} V) &lt; V_OV (${res.vov.toFixed(2)} V) &nbsp;·&nbsp; ` +
-      `g_m = ${kM} mA/V² · ${vds.toFixed(2)} V${lamFactor} = <strong>${fmtG(res.gm)}</strong> &nbsp;|&nbsp; ` +
+      `<strong>${mosType} ${t('regTri')}:</strong> ${sDS} (${vds.toFixed(2)} V) &lt; V_OV (${res.vov.toFixed(2)} V)<br/>` +
+      `g_m = ${kM} mA/V² · ${vds.toFixed(2)} V${lamFactor} = <strong>${fmtG(res.gm)}</strong> · ` +
       `g_ds = <strong>${fmtG(res.gds)}</strong> (r_ds = ${fmtR(res.ro)})`;
   } else {
     const roPart = lam > 0
       ? `g_ds = λ·I_D/(1+λ${sDS}) = <strong>${fmtG(res.gds)}</strong> (r_o = ${fmtR(res.ro)})`
       : `g_ds = <strong>0.0 μS</strong> (r_o = ∞, λ = 0)`;
     eqEl.innerHTML =
-      `<strong>${mosType} ${t('regSat')}:</strong> ${sDS} (${vds.toFixed(2)} V) ≥ V_OV (${res.vov.toFixed(2)} V) &nbsp;·&nbsp; ` +
-      `g_m = ${kM} mA/V² · ${res.vov.toFixed(2)} V${lamFactor} = <strong>${fmtG(res.gm)}</strong> &nbsp;|&nbsp; ${roPart}`;
+      `<strong>${mosType} ${t('regSat')}:</strong> ${sDS} (${vds.toFixed(2)} V) ≥ V_OV (${res.vov.toFixed(2)} V)<br/>` +
+      `g_m = ${kM} mA/V² · ${res.vov.toFixed(2)} V${lamFactor} = <strong>${fmtG(res.gm)}</strong> · ${roPart}`;
   }
 
   // Highlight active small-signal reference card
@@ -1603,42 +1751,42 @@ function drawSmallSignalSchematic(isN, vgs, vds, vt, lam, res) {
 
   svg.innerHTML = `
     <g>
-      <rect x="158" y="12" width="136" height="42" rx="8" fill="${gmCardBg}" stroke="${gmCardBorder}" stroke-width="1.4"/>
-      <text x="226" y="30" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.2" font-weight="700" fill="${gmActive ? '#0f172a' : '#64748b'}">${gmValText}</text>
-      <text x="226" y="45" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.2" font-weight="600" fill="${gmColor}">${gmSubText}</text>
+      <rect x="154" y="10" width="142" height="44" rx="8" fill="${gmCardBg}" stroke="${gmCardBorder}" stroke-width="1.4"/>
+      <text x="225" y="29" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="${gmActive ? '#0f172a' : '#64748b'}">${gmValText}</text>
+      <text x="225" y="45" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.8" font-weight="600" fill="${gmColor}">${gmSubText}</text>
       <line x1="226" y1="54" x2="226" y2="82" stroke="${gmCardBorder}" stroke-width="1.3" stroke-dasharray="3 2"/>
     </g>
 
     <g>
-      <rect x="304" y="12" width="136" height="42" rx="8" fill="${gdsCardBg}" stroke="${gdsCardBorder}" stroke-width="1.4"/>
-      <text x="372" y="30" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.2" font-weight="700" fill="${gdsActive ? '#0f172a' : '#64748b'}">${gdsValText}</text>
-      <text x="372" y="45" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.2" font-weight="600" fill="${gdsColor}">${gdsSubText}</text>
+      <rect x="304" y="10" width="142" height="44" rx="8" fill="${gdsCardBg}" stroke="${gdsCardBorder}" stroke-width="1.4"/>
+      <text x="375" y="29" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="${gdsActive ? '#0f172a' : '#64748b'}">${gdsValText}</text>
+      <text x="375" y="45" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.8" font-weight="600" fill="${gdsColor}">${gdsSubText}</text>
       <line x1="362" y1="54" x2="362" y2="82" stroke="${gdsCardBorder}" stroke-width="1.3" stroke-dasharray="3 2"/>
     </g>
 
     <line x1="48" y1="88" x2="122" y2="88" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
     <circle cx="44" cy="88" r="4.5" fill="#fff" stroke="#0f172a" stroke-width="2.2"/>
-    <text x="24" y="93" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">G</text>
+    <text x="24" y="93" text-anchor="middle" font-size="15" font-weight="800" fill="#0f172a">G</text>
     <circle cx="122" cy="88" r="3" fill="#fff" stroke="#1e293b" stroke-width="1.8"/>
-    <text x="84" y="77" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.4" font-weight="600" fill="#64748b">${t('svgGateOpen')}</text>
+    <text x="84" y="76" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#64748b">${t('svgGateOpen')}</text>
 
     <line x1="122" y1="95" x2="122" y2="193" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 3"/>
-    <text x="108" y="110" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="800" fill="#0284c7">${isN ? '+' : '−'}</text>
-    <rect x="98" y="132" width="48" height="20" rx="5" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1"/>
-    <text x="122" y="146" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#0369a1">${vCtrl}</text>
-    <text x="108" y="188" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="800" fill="#0284c7">${isN ? '−' : '+'}</text>
+    <text x="108" y="110" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13.5" font-weight="800" fill="#0284c7">${isN ? '+' : '−'}</text>
+    <rect x="96" y="131" width="52" height="22" rx="5" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1"/>
+    <text x="122" y="146" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.6" font-weight="700" fill="#0369a1">${vCtrl}</text>
+    <text x="108" y="188" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13.5" font-weight="800" fill="#0284c7">${isN ? '−' : '+'}</text>
 
     <line x1="48" y1="198" x2="362" y2="198" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
     <circle cx="44" cy="198" r="4.5" fill="#fff" stroke="#0f172a" stroke-width="2.2"/>
-    <text x="24" y="203" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">S</text>
+    <text x="24" y="203" text-anchor="middle" font-size="15" font-weight="800" fill="#0f172a">S</text>
     <circle cx="122" cy="198" r="3" fill="#1e293b"/>
 
     <line x1="226" y1="88" x2="436" y2="88" stroke="${wireColor}" stroke-width="2.2" stroke-linecap="round"/>
     <circle cx="440" cy="88" r="4.5" fill="#fff" stroke="#0f172a" stroke-width="2.2"/>
-    <text x="460" y="93" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">D</text>
+    <text x="460" y="93" text-anchor="middle" font-size="15" font-weight="800" fill="#0f172a">D</text>
 
     ${drainArrow}
-    <text x="407" y="66" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.2" font-weight="700" fill="${idArrowColor}">i_d</text>
+    <text x="407" y="66" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.8" font-weight="700" fill="${idArrowColor}">i_d</text>
 
     <g opacity="${gmOpacity}">
       <line x1="226" y1="88" x2="226" y2="117" stroke="${gmColor}" stroke-width="2" ${gmDash}/>
@@ -1646,8 +1794,8 @@ function drawSmallSignalSchematic(isN, vgs, vds, vt, lam, res) {
       ${gmGlow}
       <polygon points="226,117 252,143 226,169 200,143" fill="#ffffff" stroke="${gmColor}" stroke-width="${gmStrokeW}" ${gmDash}/>
       ${gmArrow}
-      <text x="259" y="140" text-anchor="start" font-family="JetBrains Mono, monospace" font-size="10.8" font-weight="700" fill="${gmColor}">g_m·${vCtrl}</text>
-      <text x="259" y="153" text-anchor="start" font-family="JetBrains Mono, monospace" font-size="9.4" font-weight="600" fill="#64748b">${gmActive ? fmtG(res.gm) : t('svgOpen')}</text>
+      <text x="259" y="139" text-anchor="start" font-family="JetBrains Mono, monospace" font-size="11.4" font-weight="700" fill="${gmColor}">g_m·${vCtrl}</text>
+      <text x="259" y="154" text-anchor="start" font-family="JetBrains Mono, monospace" font-size="10.2" font-weight="600" fill="#64748b">${gmActive ? fmtG(res.gm) : t('svgOpen')}</text>
     </g>
     <circle cx="226" cy="88" r="3.4" fill="${wireColor}"/>
     <circle cx="226" cy="198" r="3.4" fill="#1e293b"/>
@@ -1665,15 +1813,15 @@ function drawSmallSignalSchematic(isN, vgs, vds, vt, lam, res) {
         stroke-linecap="round"
         ${gdsDash}
       />
-      <text x="380" y="140" text-anchor="start" font-family="JetBrains Mono, monospace" font-size="10.8" font-weight="700" fill="${gdsColor}">g_ds</text>
-      <text x="380" y="153" text-anchor="start" font-family="JetBrains Mono, monospace" font-size="9.4" font-weight="600" fill="#64748b">${gdsActive ? `${roTag}=${fmtR(res.ro)}` : t('svgOpen')}</text>
+      <text x="380" y="139" text-anchor="start" font-family="JetBrains Mono, monospace" font-size="11.4" font-weight="700" fill="${gdsColor}">g_ds</text>
+      <text x="380" y="154" text-anchor="start" font-family="JetBrains Mono, monospace" font-size="10.2" font-weight="600" fill="#64748b">${gdsActive ? `${roTag}=${fmtR(res.ro)}` : t('svgOpen')}</text>
     </g>
     <circle cx="362" cy="88" r="3.4" fill="${wireColor}"/>
     <circle cx="362" cy="198" r="3.4" fill="#1e293b"/>
 
-    <rect x="20" y="216" width="440" height="44" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
-    <text x="240" y="233" text-anchor="middle" font-size="10.4" font-weight="700" fill="${statusColor}">${statusText}</text>
-    <text x="240" y="250" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.2" font-weight="600" fill="#334155">
+    <rect x="16" y="214" width="448" height="48" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="240" y="233" text-anchor="middle" font-size="10.8" font-weight="700" fill="${statusColor}">${statusText}</text>
+    <text x="240" y="251" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.6" font-weight="600" fill="#334155">
       i_d = g_m·${vCtrl} + g_ds·${vOut}  ·  ${isN ? 'NMOS' : 'PMOS'} (${regionLabel(reg)})
     </text>
   `;
@@ -1682,7 +1830,8 @@ function drawSmallSignalSchematic(isN, vgs, vds, vt, lam, res) {
 function prepCanvas(canvas, cssHeight) {
   const dpr = window.devicePixelRatio || 1;
   const wrap = canvas.parentElement;
-  const w = Math.max(260, Math.round(wrap.clientWidth));
+  const w = Math.floor(wrap.getBoundingClientRect().width);
+  if (w < 20) return null;
   const h = cssHeight;
   canvas.style.width = w + 'px';
   canvas.style.height = h + 'px';
@@ -1701,9 +1850,12 @@ function prepCanvas(canvas, cssHeight) {
 // 2D Left Plot: Transfer Characteristic I_D vs V_GS (fixed V_DS), highlighting slope g_m
 function drawTransferChart(isN, vgs, vds, vt, k, lam, res, yMax) {
   const canvas = document.getElementById('vgs-canvas');
-  const { ctx, w, h } = prepCanvas(canvas, CHART_2D_HEIGHT);
+  const prepped = prepCanvas(canvas, get2DChartHeight());
+  if (!prepped) return;
+  const { ctx, w, h } = prepped;
+  const compact = w < 360;
 
-  const pad = { l: 56, r: 18, t: 24, b: 38 };
+  const pad = compact ? { l: 46, r: 10, t: 22, b: 34 } : { l: 56, r: 18, t: 24, b: 38 };
   const pw = w - pad.l - pad.r;
   const ph = h - pad.t - pad.b;
   const xMax = 1.2;
@@ -1713,8 +1865,6 @@ function drawTransferChart(isN, vgs, vds, vt, k, lam, res, yMax) {
   const xPx = x => pad.l + (x / xMax) * pw;
   const yPx = y => pad.t + ph - (y / yMax) * ph;
 
-  // Shaded operating zones along V_GS at current fixed V_DS:
-  // [0, vt] = Cut-off, [vt, min(xMax, vt + vds)] = Saturation, [vt + vds, xMax] = Triode
   const xVt = xPx(Math.min(xMax, vt));
   const xTriStart = xPx(Math.min(xMax, vt + vds));
 
@@ -1723,37 +1873,35 @@ function drawTransferChart(isN, vgs, vds, vt, k, lam, res, yMax) {
   ctx.rect(pad.l, pad.t, pw, ph);
   ctx.clip();
 
-  // Cut-off band
   ctx.fillStyle = 'rgba(148, 163, 184, 0.08)';
   ctx.fillRect(pad.l, pad.t, Math.max(0, xVt - pad.l), ph);
 
-  // Saturation band
   if (xTriStart > xVt) {
     ctx.fillStyle = 'rgba(16, 185, 129, 0.06)';
     ctx.fillRect(xVt, pad.t, xTriStart - xVt, ph);
   }
 
-  // Triode band
   if (xTriStart < pad.l + pw) {
     ctx.fillStyle = 'rgba(245, 158, 11, 0.08)';
     ctx.fillRect(xTriStart, pad.t, pad.l + pw - xTriStart, ph);
   }
   ctx.restore();
 
-  // Grid & ticks
+  // Grid & ticks (4 clean X ticks on narrow phones, 7 on wider screens)
+  const xTicks = compact ? 3 : 6;
   ctx.strokeStyle = '#e2e8f0';
   ctx.lineWidth = 1;
-  for (let i = 0; i <= 6; i++) {
-    const x = (i / 6) * xMax;
+  for (let i = 0; i <= xTicks; i++) {
+    const x = (i / xTicks) * xMax;
     ctx.beginPath(); ctx.moveTo(xPx(x), pad.t); ctx.lineTo(xPx(x), pad.t + ph); ctx.stroke();
-    ctx.fillStyle = '#64748b'; ctx.font = '10.5px JetBrains Mono, monospace'; ctx.textAlign = 'center';
-    ctx.fillText(x.toFixed(1) + 'V', xPx(x), pad.t + ph + 15);
+    ctx.fillStyle = '#64748b'; ctx.font = `${compact ? 9.5 : 10.5}px JetBrains Mono, monospace`; ctx.textAlign = 'center';
+    ctx.fillText(x.toFixed(1) + 'V', xPx(x), pad.t + ph + 14);
   }
   for (let j = 0; j <= 4; j++) {
     const y = (j / 4) * yMax;
     ctx.beginPath(); ctx.moveTo(pad.l, yPx(y)); ctx.lineTo(pad.l + pw, yPx(y)); ctx.stroke();
-    ctx.fillStyle = '#64748b'; ctx.font = '10.5px JetBrains Mono, monospace'; ctx.textAlign = 'right';
-    ctx.fillText(fmtYTick(y, yMax), pad.l - 6, yPx(y) + 4);
+    ctx.fillStyle = '#64748b'; ctx.font = `${compact ? 9.5 : 10.5}px JetBrains Mono, monospace`; ctx.textAlign = 'right';
+    ctx.fillText(fmtYTick(y, yMax), pad.l - 5, yPx(y) + 3.5);
   }
 
   ctx.save();
@@ -1884,31 +2032,34 @@ function drawTransferChart(isN, vgs, vds, vt, k, lam, res, yMax) {
   ctx.fillText(lbl, bx + 5.5, by + 13);
 
   // Zone labels along top inside plot
-  ctx.font = '700 10px Inter, sans-serif';
-  if (xVt - pad.l > 42) {
+  ctx.font = `700 ${compact ? 9 : 10}px Inter, sans-serif`;
+  if (xVt - pad.l > (compact ? 40 : 46)) {
     ctx.fillStyle = COLORS.cutoff.fg; ctx.textAlign = 'left';
-    ctx.fillText(t('plotOff'), pad.l + 5, pad.t + 14);
+    ctx.fillText(t('plotOff'), pad.l + 4, pad.t + 13);
   }
-  if (xTriStart - xVt > 54) {
+  if (xTriStart - xVt > (compact ? 62 : 66)) {
     ctx.fillStyle = COLORS.sat.fg; ctx.textAlign = 'left';
-    ctx.fillText(t('plotSat'), xVt + 6, pad.t + 14);
+    ctx.fillText(t('plotSat'), xVt + 5, pad.t + 13);
   }
-  if (pad.l + pw - xTriStart > 46) {
+  if (pad.l + pw - xTriStart > (compact ? 42 : 48)) {
     ctx.fillStyle = COLORS.tri.fg; ctx.textAlign = 'right';
-    ctx.fillText(t('plotTri'), pad.l + pw - 6, pad.t + 14);
+    ctx.fillText(t('plotTri'), pad.l + pw - 5, pad.t + 13);
   }
 
   // X axis label
-  ctx.fillStyle = '#0f172a'; ctx.font = '600 11.5px Inter, sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText(isN ? t('plotAxisVgsN') : t('plotAxisVgsP'), pad.l + pw / 2, h - 7);
+  ctx.fillStyle = '#0f172a'; ctx.font = `600 ${compact ? 10.5 : 11.5}px Inter, sans-serif`; ctx.textAlign = 'center';
+  ctx.fillText(isN ? t('plotAxisVgsN') : t('plotAxisVgsP'), pad.l + pw / 2, h - 6);
 }
 
 // 2D Right Plot: Output Characteristic I_D vs V_DS (fixed V_GS), highlighting slope g_ds
 function drawOutputChart(isN, vgs, vds, vt, k, lam, res, yMax) {
   const canvas = document.getElementById('vds-canvas');
-  const { ctx, w, h } = prepCanvas(canvas, CHART_2D_HEIGHT);
+  const prepped = prepCanvas(canvas, get2DChartHeight());
+  if (!prepped) return;
+  const { ctx, w, h } = prepped;
+  const compact = w < 360;
 
-  const pad = { l: 56, r: 18, t: 24, b: 38 };
+  const pad = compact ? { l: 46, r: 10, t: 22, b: 34 } : { l: 56, r: 18, t: 24, b: 38 };
   const pw = w - pad.l - pad.r;
   const ph = h - pad.t - pad.b;
   const xMax = 1.2;
@@ -1943,19 +2094,20 @@ function drawOutputChart(isN, vgs, vds, vt, k, lam, res, yMax) {
   ctx.restore();
 
   // Grid & ticks
+  const xTicks = compact ? 3 : 6;
   ctx.strokeStyle = '#e2e8f0';
   ctx.lineWidth = 1;
-  for (let i = 0; i <= 6; i++) {
-    const x = (i / 6) * xMax;
+  for (let i = 0; i <= xTicks; i++) {
+    const x = (i / xTicks) * xMax;
     ctx.beginPath(); ctx.moveTo(xPx(x), pad.t); ctx.lineTo(xPx(x), pad.t + ph); ctx.stroke();
-    ctx.fillStyle = '#64748b'; ctx.font = '10.5px JetBrains Mono, monospace'; ctx.textAlign = 'center';
-    ctx.fillText(x.toFixed(1) + 'V', xPx(x), pad.t + ph + 15);
+    ctx.fillStyle = '#64748b'; ctx.font = `${compact ? 9.5 : 10.5}px JetBrains Mono, monospace`; ctx.textAlign = 'center';
+    ctx.fillText(x.toFixed(1) + 'V', xPx(x), pad.t + ph + 14);
   }
   for (let j = 0; j <= 4; j++) {
     const y = (j / 4) * yMax;
     ctx.beginPath(); ctx.moveTo(pad.l, yPx(y)); ctx.lineTo(pad.l + pw, yPx(y)); ctx.stroke();
-    ctx.fillStyle = '#64748b'; ctx.font = '10.5px JetBrains Mono, monospace'; ctx.textAlign = 'right';
-    ctx.fillText(fmtYTick(y, yMax), pad.l - 6, yPx(y) + 4);
+    ctx.fillStyle = '#64748b'; ctx.font = `${compact ? 9.5 : 10.5}px JetBrains Mono, monospace`; ctx.textAlign = 'right';
+    ctx.fillText(fmtYTick(y, yMax), pad.l - 5, yPx(y) + 3.5);
   }
 
   ctx.save();
@@ -2088,26 +2240,29 @@ function drawOutputChart(isN, vgs, vds, vt, k, lam, res, yMax) {
   ctx.fillText(lbl, bx + 5.5, by + 13);
 
   // Corner labels & X axis
-  ctx.fillStyle = COLORS.tri.fg; ctx.font = '700 10px Inter, sans-serif'; ctx.textAlign = 'left';
-  ctx.fillText(t('plotTri'), pad.l + 6, pad.t + 14);
+  ctx.fillStyle = COLORS.tri.fg; ctx.font = `700 ${compact ? 9 : 10}px Inter, sans-serif`; ctx.textAlign = 'left';
+  ctx.fillText(t('plotTri'), pad.l + 5, pad.t + 13);
   ctx.fillStyle = COLORS.sat.fg; ctx.textAlign = 'right';
-  ctx.fillText(isN ? t('plotSatN') : t('plotSatP'), pad.l + pw - 6, pad.t + 14);
+  ctx.fillText(compact ? t('plotSat') : (isN ? t('plotSatN') : t('plotSatP')), pad.l + pw - 5, pad.t + 13);
 
-  ctx.fillStyle = '#0f172a'; ctx.font = '600 11.5px Inter, sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText(isN ? t('plotAxisVdsN') : t('plotAxisVdsP'), pad.l + pw / 2, h - 7);
+  ctx.fillStyle = '#0f172a'; ctx.font = `600 ${compact ? 10.5 : 11.5}px Inter, sans-serif`; ctx.textAlign = 'center';
+  ctx.fillText(isN ? t('plotAxisVdsN') : t('plotAxisVdsP'), pad.l + pw / 2, h - 6);
 }
 
 // Optional 3D Surface I_D(V_GS, V_DS) + Local Tangent Plane (i_d = g_m·v_gs + g_ds·v_ds)
 function drawSurface3D(isN, vgs, vds, vt, k, lam, res, yMax) {
   const canvas = document.getElementById('surf3d-canvas');
-  const { ctx, w, h } = prepCanvas(canvas, CHART_3D_HEIGHT);
+  const prepped = prepCanvas(canvas, get3DChartHeight());
+  if (!prepped) return;
+  const { ctx, w, h } = prepped;
+  const compact = w < 440;
 
   const vMax = 1.2;
   const cy = Math.cos(cam3d.yaw), sy = Math.sin(cam3d.yaw);
   const cp = Math.cos(cam3d.pitch), sp = Math.sin(cam3d.pitch);
-  const scale = Math.min(w * 0.27, h * 0.44);
+  const scale = compact ? Math.min(w * 0.30, h * 0.42) : Math.min(w * 0.27, h * 0.44);
   const cx = w * 0.5;
-  const cyPx = h * 0.56;
+  const cyPx = h * (compact ? 0.58 : 0.56);
 
   // Map normalized world coords (u = V_GS/vMax, v = V_DS/vMax, z = I_D/yMax) in [0,1]^3 -> screen (x, y, depth)
   function project(u, v, z) {
@@ -2296,7 +2451,7 @@ function drawSurface3D(isN, vgs, vds, vt, k, lam, res, yMax) {
   ctx.stroke();
 
   // Tangent vector arrows on the tangent plane: g_m (+V_GS) and g_ds (+V_DS)
-  const drawArrow2D = (p0, p1, color, label) => {
+  const drawArrow2D = (p0, p1, color, label, nudgeY = 0) => {
     ctx.strokeStyle = color;
     ctx.lineWidth = 2.6;
     ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
@@ -2308,10 +2463,10 @@ function drawSurface3D(isN, vgs, vds, vt, k, lam, res, yMax) {
     ctx.lineTo(p1.x - 8 * Math.cos(ang + 0.4), p1.y - 8 * Math.sin(ang + 0.4));
     ctx.closePath();
     ctx.fill();
-    ctx.font = '700 10.5px JetBrains Mono, monospace';
+    ctx.font = `700 ${compact ? 9.5 : 10.5}px JetBrains Mono, monospace`;
     ctx.textAlign = 'center';
-    const lx = p1.x + Math.cos(ang) * 15;
-    const ly = p1.y + Math.sin(ang) * 15 + 3;
+    const lx = Math.max(18, Math.min(w - 18, p1.x + Math.cos(ang) * 16));
+    const ly = Math.max(44, Math.min(h - 14, p1.y + Math.sin(ang) * 15 + 3 + nudgeY));
     ctx.lineWidth = 3.2;
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
     ctx.strokeText(label, lx, ly);
@@ -2322,21 +2477,22 @@ function drawSurface3D(isN, vgs, vds, vt, k, lam, res, yMax) {
   if (res.region !== 'cutoff') {
     const gmTip = project((vgs + span) / vMax, vds / vMax, Math.max(0, Math.min(1.16, (res.id + res.gm * span) / yMax)));
     const gdsTip = project(vgs / vMax, (vds + span) / vMax, Math.max(0, Math.min(1.16, (res.id + res.gds * span) / yMax)));
-    drawArrow2D(qPt, gmTip, '#0284c7', 'g_m');
-    drawArrow2D(qPt, gdsTip, '#7c3aed', 'g_ds');
+    const tipsClose = Math.hypot(gmTip.x - gdsTip.x, gmTip.y - gdsTip.y) < 34;
+    drawArrow2D(qPt, gmTip, '#0284c7', 'g_m', tipsClose ? -7 : 0);
+    drawArrow2D(qPt, gdsTip, '#7c3aed', 'g_ds', tipsClose ? 8 : 0);
   }
 
   // Q-point dot
   ctx.fillStyle = COLORS[res.region].fg;
-  ctx.beginPath(); ctx.arc(qPt.x, qPt.y, 6.8, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.2; ctx.stroke();
+  ctx.beginPath(); ctx.arc(qPt.x, qPt.y, 6.4, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.0; ctx.stroke();
 
   // Axis labels with crisp white halo and safe viewport clamping
   const drawAxisLbl = (text, x, y, color) => {
-    ctx.font = '700 11px JetBrains Mono, monospace';
+    ctx.font = `700 ${compact ? 9.8 : 11}px JetBrains Mono, monospace`;
     const halfW = ctx.measureText(text).width * 0.5 + 6;
     const cxLbl = Math.max(halfW, Math.min(w - halfW, x));
-    const cyLbl = Math.max(46, Math.min(h - 10, y));
+    const cyLbl = Math.max(42, Math.min(h - 10, y));
     ctx.textAlign = 'center';
     ctx.lineWidth = 3.4;
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
@@ -2344,20 +2500,24 @@ function drawSurface3D(isN, vgs, vds, vt, k, lam, res, yMax) {
     ctx.fillStyle = color;
     ctx.fillText(text, cxLbl, cyLbl);
   };
-  drawAxisLbl(isN ? 'V_GS (0..1.2V)' : 'V_SG (0..1.2V)', axX.x, axX.y + 16, '#0369a1');
-  drawAxisLbl(isN ? 'V_DS (0..1.2V)' : 'V_SD (0..1.2V)', axY.x, axY.y + 16, '#6d28d9');
+  const xLbl3d = compact ? (isN ? 'V_GS' : 'V_SG') : (isN ? 'V_GS (0..1.2V)' : 'V_SG (0..1.2V)');
+  const yLbl3d = compact ? (isN ? 'V_DS' : 'V_SD') : (isN ? 'V_DS (0..1.2V)' : 'V_SD (0..1.2V)');
+  drawAxisLbl(xLbl3d, axX.x, axX.y + 15, '#0369a1');
+  drawAxisLbl(yLbl3d, axY.x, axY.y + 15, '#6d28d9');
   drawAxisLbl(`I_D (${fmtYTick(yMax, yMax)})`, axZ.x, axZ.y - 8, '#0f172a');
 
-  // Top-right floating live Q-point & tangent plane badge (stays clear of left Z-axis)
-  const qBadge = `Q(${isN ? 'V_GS' : 'V_SG'}=${vgs.toFixed(2)}V, ${isN ? 'V_DS' : 'V_SD'}=${vds.toFixed(2)}V) → I_D = ${fmtI(res.id)}`;
-  ctx.font = '600 11px JetBrains Mono, monospace';
-  const bw = ctx.measureText(qBadge).width + 16;
-  const bx3d = Math.max(12, w - bw - 12);
+  // Floating live Q-point badge (compact on narrow mobile so it never clips)
+  const qBadge = compact
+    ? `Q(${vgs.toFixed(2)}V, ${vds.toFixed(2)}V) · ${fmtI(res.id)}`
+    : `Q(${isN ? 'V_GS' : 'V_SG'}=${vgs.toFixed(2)}V, ${isN ? 'V_DS' : 'V_SD'}=${vds.toFixed(2)}V) → I_D = ${fmtI(res.id)}`;
+  ctx.font = `600 ${compact ? 9.8 : 11}px JetBrains Mono, monospace`;
+  const bw = Math.min(w - 16, ctx.measureText(qBadge).width + 14);
+  const bx3d = Math.max(8, w - bw - 8);
   ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
-  ctx.beginPath(); ctx.roundRect(bx3d, 10, bw, 24, 6); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(bx3d, 8, bw, 22, 6); ctx.fill();
   ctx.fillStyle = '#fff';
   ctx.textAlign = 'left';
-  ctx.fillText(qBadge, bx3d + 8, 26);
+  ctx.fillText(qBadge, bx3d + 7, 23);
 }
 
 // Wire language toggle
@@ -2455,6 +2615,7 @@ attach2DScrub('vds-canvas', () => vdsPlotBounds, 'in-vds');
   };
   const move = e => {
     if (!dragging) return;
+    if (e.cancelable) e.preventDefault();
     const x = e.touches ? e.touches[0].clientX : e.clientX;
     const y = e.touches ? e.touches[0].clientY : e.clientY;
     cam3d.yaw += (x - lastX) * 0.008;
@@ -2467,7 +2628,7 @@ attach2DScrub('vds-canvas', () => vdsPlotBounds, 'in-vds');
   window.addEventListener('mousemove', move);
   window.addEventListener('mouseup', () => { dragging = false; });
   canvas.addEventListener('touchstart', start, { passive: true });
-  window.addEventListener('touchmove', move, { passive: true });
+  window.addEventListener('touchmove', move, { passive: false });
   window.addEventListener('touchend', () => { dragging = false; });
 })();
 

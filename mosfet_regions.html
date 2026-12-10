@@ -39,6 +39,7 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { overflow-x: clip; }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       background: var(--bg);
@@ -221,12 +222,18 @@
     /* Main Grid */
     .grid-2 {
       display: grid;
-      grid-template-columns: 1fr 1.08fr;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
       gap: 22px;
       align-items: start;
     }
+    .grid-2 > *,
+    .controls-grid > *,
+    .kpi-grid > *,
+    .ref-grid > * {
+      min-width: 0;
+    }
     @media (max-width: 900px) {
-      .grid-2 { grid-template-columns: 1fr; }
+      .grid-2 { grid-template-columns: minmax(0, 1fr); }
       .card { padding: 18px; }
     }
 
@@ -261,12 +268,15 @@
       width: 100%;
       height: 310px;
       position: relative;
+      min-width: 0;
+      overflow: hidden;
     }
     .chart-wrap canvas {
       width: 100%;
       height: 310px;
       display: block;
       cursor: crosshair;
+      touch-action: pan-y;
     }
     .chart-hint {
       font-size: 0.74rem;
@@ -446,6 +456,28 @@
       padding: 11px 14px;
       color: var(--text);
       line-height: 1.55;
+      overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 12px 10px 36px; }
+      .site-bar { font-size: 0.78rem; gap: 8px; margin-bottom: 10px; }
+      .site-bar-links { gap: 8px; }
+      .card { padding: 14px 12px; border-radius: 14px; }
+      .header { padding-bottom: 14px; margin-bottom: 14px; gap: 12px; }
+      #type-group { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+      .preset-row { gap: 6px; margin-bottom: 14px; }
+      .preset-label { width: 100%; margin-bottom: 2px; }
+      .btn { font-size: 0.74rem; padding: 5px 9px; }
+      .viz-box { padding: 10px; }
+      .viz-header { flex-wrap: wrap; }
+      .viz-title { font-size: 0.73rem; }
+      .chart-wrap, .chart-wrap canvas { height: 250px; }
+      .controls-panel { padding: 10px; }
+      .controls-grid { grid-template-columns: 1fr; gap: 8px; }
+      .kpi-grid { gap: 7px; }
+      .kpi-value { font-size: 0.9rem; }
+      .eq-box { font-size: 0.74rem; padding: 10px 11px; }
     }
 
     /* Reference Cheat Sheet */
@@ -1342,8 +1374,10 @@ function drawIVChart(isN, vgs, vds, vt, k, lam, res) {
   const canvas = document.getElementById('iv-canvas');
   const dpr = window.devicePixelRatio || 1;
   const wrap = canvas.parentElement;
-  const w = Math.max(280, Math.round(wrap.clientWidth));
-  const h = CHART_CSS_HEIGHT;
+  const w = Math.floor(wrap.getBoundingClientRect().width);
+  if (w < 20) return;
+  const compact = w < 360;
+  const h = window.innerWidth <= 640 ? 250 : CHART_CSS_HEIGHT;
 
   // Strictly lock CSS size & backing store size — zero cumulative growth on any DPR!
   canvas.style.width = w + 'px';
@@ -1359,7 +1393,7 @@ function drawIVChart(isN, vgs, vds, vt, k, lam, res) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
 
-  const pad = { l: 60, r: 22, t: 26, b: 42 };
+  const pad = compact ? { l: 46, r: 10, t: 22, b: 36 } : { l: 60, r: 22, t: 26, b: 42 };
   const pw = w - pad.l - pad.r;
   const ph = h - pad.t - pad.b;
   const xMax = 1.2;
@@ -1400,25 +1434,26 @@ function drawIVChart(isN, vgs, vds, vt, k, lam, res) {
   ctx.restore();
 
   // Grid lines & ticks
+  const xTicks = compact ? 3 : 6;
   ctx.strokeStyle = '#e2e8f0';
   ctx.lineWidth = 1;
-  for (let i = 0; i <= 6; i++) {
-    const x = (i / 6) * xMax;
+  for (let i = 0; i <= xTicks; i++) {
+    const x = (i / xTicks) * xMax;
     ctx.beginPath(); ctx.moveTo(xPx(x), pad.t); ctx.lineTo(xPx(x), pad.t + ph); ctx.stroke();
-    ctx.fillStyle = '#64748b'; ctx.font = '11px JetBrains Mono, monospace'; ctx.textAlign = 'center';
-    ctx.fillText(x.toFixed(1) + 'V', xPx(x), pad.t + ph + 16);
+    ctx.fillStyle = '#64748b'; ctx.font = `${compact ? 9.5 : 11}px JetBrains Mono, monospace`; ctx.textAlign = 'center';
+    ctx.fillText(x.toFixed(1) + 'V', xPx(x), pad.t + ph + 15);
   }
   for (let j = 0; j <= 4; j++) {
     const y = (j / 4) * yMax;
     ctx.beginPath(); ctx.moveTo(pad.l, yPx(y)); ctx.lineTo(pad.l + pw, yPx(y)); ctx.stroke();
-    ctx.fillStyle = '#64748b'; ctx.font = '11px JetBrains Mono, monospace'; ctx.textAlign = 'right';
+    ctx.fillStyle = '#64748b'; ctx.font = `${compact ? 9.5 : 11}px JetBrains Mono, monospace`; ctx.textAlign = 'right';
     let yLbl;
     if (yMax < 1e-3) {
       yLbl = yMax < 1e-4 ? `${(y * 1e6).toFixed(1)}μA` : `${Math.round(y * 1e6)}μA`;
     } else {
       yLbl = yMax >= 10e-3 ? `${(y * 1e3).toFixed(1)}mA` : `${(y * 1e3).toFixed(2)}mA`;
     }
-    ctx.fillText(yLbl, pad.l - 7, yPx(y) + 4);
+    ctx.fillText(yLbl, pad.l - 5, yPx(y) + 4);
   }
 
   // Boundary parabola dashed line
@@ -1524,13 +1559,14 @@ function drawIVChart(isN, vgs, vds, vt, k, lam, res) {
   ctx.fillText(lbl, bx + 6, by + 14.5);
 
   // Corner labels & X axis
-  ctx.fillStyle = COLORS.tri.fg; ctx.font = '700 11px Inter, sans-serif'; ctx.textAlign = 'left';
-  ctx.fillText(t('plotTri'), pad.l + 8, pad.t + 15);
+  ctx.fillStyle = COLORS.tri.fg; ctx.font = `700 ${compact ? 9.5 : 11}px Inter, sans-serif`; ctx.textAlign = 'left';
+  ctx.fillText(t('plotTri'), pad.l + 6, pad.t + 14);
   ctx.fillStyle = COLORS.sat.fg; ctx.textAlign = 'right';
-  ctx.fillText(isN ? t('plotSatN') : t('plotSatP'), pad.l + pw - 8, pad.t + 15);
+  const satLbl = compact ? t('regSat').toUpperCase() : (isN ? t('plotSatN') : t('plotSatP'));
+  ctx.fillText(satLbl, pad.l + pw - 6, pad.t + 14);
 
-  ctx.fillStyle = '#0f172a'; ctx.font = '600 12px Inter, sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText(isN ? t('plotAxisN') : t('plotAxisP'), pad.l + pw / 2, h - 8);
+  ctx.fillStyle = '#0f172a'; ctx.font = `600 ${compact ? 10.5 : 12}px Inter, sans-serif`; ctx.textAlign = 'center';
+  ctx.fillText(isN ? t('plotAxisN') : t('plotAxisP'), pad.l + pw / 2, h - 7);
 }
 
 // Wire language toggle
